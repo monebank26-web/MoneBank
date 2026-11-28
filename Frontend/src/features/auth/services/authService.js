@@ -11,6 +11,7 @@ export const toFrontend = (u) => ({
   email: u.correo,
   rol: ROLES_MAP[u.id_rol] || 'normal',
   id_rol: u.id_rol,
+  id_tipo_usuario: u.id_tipo_usuario,
   fecha_creacion: u.fecha_creacion,
   estado: u.estado,
   motivo_bloqueo: u.motivo_bloqueo,
@@ -34,6 +35,7 @@ export const authService = {
     apellidos: data.apellidos,
     email: data.correo,
     rol: ROLES_MAP[data.id_rol] || 'normal',
+    id_tipo_usuario: data.id_tipo_usuario,
     fecha_creacion: data.fecha_creacion,
     access_token: data.access_token,
   };
@@ -58,12 +60,23 @@ export const authService = {
     });
   },
 
-  register: async ({ nombres,apellidos, email, password }) => {
+  register: async ({
+    nombres,
+    apellidos,
+    email,
+    password,
+    idTipoUsuario,
+    esMenor,
+    consentimientoTutor,
+  }) => {
     const data = await apiClient.post('/usuarios/', {
       nombres,
       apellidos,
       correo: email,
       contrasena: password,
+      id_tipo_usuario: idTipoUsuario,
+      es_menor: esMenor,
+      consentimiento_tutor: consentimientoTutor,
     });
     return toFrontend(data);
   },

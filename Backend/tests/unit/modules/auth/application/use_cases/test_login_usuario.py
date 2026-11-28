@@ -21,6 +21,7 @@ def crear_usuario():
         id_usuario=1,
         correo="usuario@test.com",
         id_rol=2,
+        id_tipo_usuario=3,
         nombres="Juan",
         apellidos="Pérez",
         contrasena=PasswordHasher.hash("password123"),
@@ -48,6 +49,7 @@ def test_login_exitoso():
     assert resultado["expires_in"] == settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60
     assert resultado["usuario_id"] == 1
     assert resultado["id_rol"] == 2
+    assert resultado["id_tipo_usuario"] == 3
     assert resultado["nombres"] == "Juan"
     assert resultado["apellidos"] == "Pérez"
     assert resultado["correo"] == "usuario@test.com"

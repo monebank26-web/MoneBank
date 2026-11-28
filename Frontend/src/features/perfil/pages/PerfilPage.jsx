@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 
 import { useDatosPersonales } from '../hooks/useDatosPersonales';
 import { useCambiarPassword } from '../hooks/useCambiarPassword';
@@ -24,29 +24,36 @@ const PerfilPage = () => {
 
   const [saldoCuenta, setSaldoCuenta] = useState(0);
 
-  useEffect(() => {
-    const cargarRelacionesParentales = async () => {
-      try {
-        const relaciones =
-          await controlParentalService.obtenerVinculaciones();
+  const cargarRelacionesParentales = useCallback(async () => {
+    try {
+      const relaciones =
+        await controlParentalService.obtenerVinculaciones();
 
-        setRelacionesParentales(
-          Array.isArray(relaciones)
-            ? relaciones
-            : []
-        );
-      } catch (error) {
-        console.error(
-          'No se pudieron cargar las relaciones parentales:',
-          error
-        );
+      setRelacionesParentales(
+        Array.isArray(relaciones)
+          ? relaciones
+          : []
+      );
+    } catch (error) {
+      console.error(
+        'No se pudieron cargar las relaciones parentales:',
+        error
+      );
 
-        setRelacionesParentales([]);
-      }
-    };
-
-    cargarRelacionesParentales();
+      setRelacionesParentales([]);
+    }
   }, []);
+
+  useEffect(() => {
+    cargarRelacionesParentales();
+  }, [cargarRelacionesParentales]);
+
+  const recargarTrasDesvinculacion = useCallback(async () => {
+    await cargarRelacionesParentales();
+    window.dispatchEvent(
+      new Event('monebank:relaciones-actualizadas')
+    );
+  }, [cargarRelacionesParentales]);
 
   useEffect(() => {
     authService.obtenerSaldo()
@@ -122,6 +129,7 @@ const PerfilPage = () => {
 
       <SeccionDesvincularPadre
         relacion={relacionComoHijo}
+        onDesvinculado={recargarTrasDesvinculacion}
       />
 
       <div className="tarjeta-seccion-perfil">

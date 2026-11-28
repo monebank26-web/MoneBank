@@ -17,6 +17,12 @@ from app.modules.control_parental.domain.interface.ejecucion_mesada_repository i
 from app.modules.control_parental.domain.interface.mesada_parental_repository import (
     MesadaParentalRepository,
 )
+from app.modules.control_parental.domain.interface.limite_parental_repository import (
+    LimiteParentalRepository,
+)
+from app.modules.control_parental.domain.interface.solicitud_gasto_repository import (
+    SolicitudGastoRepository,
+)
 from app.modules.cuenta.domain.interface.cuenta_repository import CuentaRepository
 from app.modules.programacion_ahorro.domain.interface.programacion_repository import (
     ProgramacionAhorroRepository,
@@ -40,6 +46,8 @@ class UnitOfWork(ABC):
     parentales: ControlParentalRepository
     mesadas: MesadaParentalRepository
     ejecuciones: EjecucionMesadaRepository
+    limites_parentales: LimiteParentalRepository
+    solicitudes_gasto: SolicitudGastoRepository
 
     def __enter__(self) -> "UnitOfWork":
         return self

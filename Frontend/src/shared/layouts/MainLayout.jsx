@@ -1,10 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Icon } from '@iconify/react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../core/context/AuthContext';
-import { ROUTES } from '../../core/constants';
+import { ROUTES, TIPOS_USUARIO } from '../../core/constants';
 import { esAdministrador } from '../../core/utils/permisos';
-import { controlParentalService } from '../../features/controlParental/services/controlParentalServices';
+import { useEstadoControlParental } from '../../features/controlParental/hooks/useEstadoControlParental';
 
 import logoMonebank from '../assets/logo-monebank.png';
 import './MainLayout.css';
@@ -16,40 +16,17 @@ const MainLayout = ({ children }) => {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [analiticaAbierta, setAnaliticaAbierta] = useState(false);
-  const [relacionesParentales, setRelacionesParentales] = useState([]);
+  const { estado: estadoParental } = useEstadoControlParental();
 
   const esAdmin = esAdministrador(user);
 
-  useEffect(() => {
-    const cargarRelacionesParentales = async () => {
-      if (!user || esAdmin) {
-        setRelacionesParentales([]);
-        return;
-      }
-
-      try {
-        const relaciones = await controlParentalService.obtenerVinculaciones();
-        setRelacionesParentales(
-          Array.isArray(relaciones) ? relaciones : []
-        );
-      } catch (error) {
-        console.error(
-          'No se pudieron cargar las relaciones parentales:',
-          error
-        );
-        setRelacionesParentales([]);
-      }
-    };
-
-    cargarRelacionesParentales();
-  }, [user, esAdmin]);
-
-  const esHijoVinculado = relacionesParentales.some(
-    (relacion) =>
-      Number(relacion.id_usuario_dependiente) === Number(user?.id)
-  );
-
-  const puedeVerControlParental = !esAdmin && !esHijoVinculado;
+  // La visibilidad la decide el backend según el tipo real y los vínculos
+  // activos. Mientras carga se usa el tipo de la sesión como referencia.
+  const puedeVerControlParental = esAdmin
+    ? false
+    : estadoParental
+      ? estadoParental.puede_ver_control_parental
+      : Number(user?.id_tipo_usuario) !== TIPOS_USUARIO.HIJO;
 
   const handleLogout = () => {
     logout();

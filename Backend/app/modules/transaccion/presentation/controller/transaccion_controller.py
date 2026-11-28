@@ -17,7 +17,9 @@ from app.modules.transaccion.application.use_cases.obtener_transacciones_histori
 from app.modules.transaccion.application.use_cases.registrar_abono_ahorro import (
     RegistrarAbonoAhorro,
 )
-from app.modules.transaccion.application.use_cases.registrar_gasto import RegistrarGasto
+from app.modules.transaccion.application.use_cases.registrar_gasto_con_control_parental import (
+    RegistrarGastoConControlParental,
+)
 from app.modules.transaccion.application.use_cases.registrar_ingreso import RegistrarIngreso
 from app.modules.transaccion.domain.interface.trans_repository import (
     TransaccionRepository,
@@ -42,12 +44,18 @@ class TransaccionController:
         self.unit_of_work = unit_of_work
 
     def registrar_gasto(self, gasto: GastoRequest, current_user):
-        resultado = RegistrarGasto(self.repository).execute(
-            gasto.model_dump(),
-            current_user.id_usuario,
-        )
-        self.unit_of_work.commit()
-        return resultado
+        try:
+            resultado = RegistrarGastoConControlParental(
+                self.unit_of_work
+            ).execute(
+                gasto.model_dump(),
+                current_user.id_usuario,
+            )
+            self.unit_of_work.commit()
+            return resultado
+        except Exception:
+            self.unit_of_work.rollback()
+            raise
 
     def registrar_ingreso(self, ingreso: GastoRequest, current_user):
         resultado = RegistrarIngreso(self.repository).execute(
@@ -86,7 +94,10 @@ class TransaccionController:
         transaccion: TransaccionUpdateRequest,
         current_user,
     ):
-        resultado = ActualizarTransaccion(self.repository).execute(
+        resultado = ActualizarTransaccion(
+            self.repository,
+            self.unit_of_work.solicitudes_gasto,
+        ).execute(
             id_transaccion,
             transaccion.model_dump(),
             current_user.id_usuario,

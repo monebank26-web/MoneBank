@@ -13,7 +13,7 @@ from app.modules.transaccion.presentation.schema.trans_schema import (
 
 @patch(
     "app.modules.transaccion.presentation.controller."
-    "transaccion_controller.RegistrarGasto"
+    "transaccion_controller.RegistrarGastoConControlParental"
 )
 def test_registrar_gasto_ejecuta_use_case(mock_use_case):
 
@@ -33,7 +33,7 @@ def test_registrar_gasto_ejecuta_use_case(mock_use_case):
 
     resultado = controller.registrar_gasto(gasto, current_user)
 
-    mock_use_case.assert_called_once_with(repository)
+    mock_use_case.assert_called_once_with(unit_of_work)
     mock_use_case.return_value.execute.assert_called_once_with(
         gasto.model_dump(), 7
     )
@@ -125,7 +125,10 @@ def test_actualizar_transaccion_ejecuta_use_case(mock_use_case):
 
     resultado = controller.actualizar_transaccion(10, transaccion, current_user)
 
-    mock_use_case.assert_called_once_with(repository)
+    mock_use_case.assert_called_once_with(
+        repository,
+        unit_of_work.solicitudes_gasto,
+    )
     mock_use_case.return_value.execute.assert_called_once_with(
         10, transaccion.model_dump(), 7
     )

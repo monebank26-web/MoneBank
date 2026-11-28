@@ -78,3 +78,16 @@ def require_rol(*roles):
         return current_user
 
     return depender
+
+
+def require_tipo_usuario(*tipos_usuario):
+
+    def depender(current_user=Depends(get_current_user)):
+        if current_user.id_tipo_usuario not in tipos_usuario:
+            raise HTTPException(
+                status_code=403,
+                detail="No tienes permisos para esta acción"
+            )
+        return current_user
+
+    return depender

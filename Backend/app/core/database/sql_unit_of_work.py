@@ -19,8 +19,14 @@ from app.modules.control_parental.infrastructure.repository.sql_control_parental
 from app.modules.control_parental.infrastructure.repository.sql_ejecucion_mesada_repository import (
     SqlEjecucionMesadaRepository,
 )
+from app.modules.control_parental.infrastructure.repository.sql_limite_parental_repository import (
+    SqlLimiteParentalRepository,
+)
 from app.modules.control_parental.infrastructure.repository.sql_mesada_parental_repository import (
     SqlMesadaParentalRepository,
+)
+from app.modules.control_parental.infrastructure.repository.sql_solicitud_gasto_repository import (
+    SqlSolicitudGastoRepository,
 )
 from app.modules.cuenta.infrastructure.repository.sql_cuenta_repository import (
     SqlCuentaRepository,
@@ -51,6 +57,8 @@ class SqlAlchemyUnitOfWork(UnitOfWork):
         self.parentales = SqlControlParentalRepository(session)
         self.mesadas = SqlMesadaParentalRepository(session)
         self.ejecuciones = SqlEjecucionMesadaRepository(session)
+        self.limites_parentales = SqlLimiteParentalRepository(session)
+        self.solicitudes_gasto = SqlSolicitudGastoRepository(session)
 
     def commit(self) -> None:
         self.session.commit()

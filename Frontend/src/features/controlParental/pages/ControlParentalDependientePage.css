@@ -1,0 +1,97 @@
+.cp-dep-page {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 34px 32px 60px;
+  box-sizing: border-box;
+  color: var(--color-text);
+}
+
+.cp-dep-header {
+  margin-bottom: 26px;
+}
+
+.cp-dep-header h1 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: 30px;
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.cp-dep-header > p:not(.cp-kicker) {
+  margin: 10px 0 0;
+  color: var(--color-text-muted);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.cp-dep-tutor {
+  font-weight: 700;
+}
+
+.cp-dep-limites {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cp-dep-limites > div {
+  display: grid;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+.cp-dep-limites small {
+  color: var(--color-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.cp-dep-limites strong {
+  color: var(--color-text);
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.cp-dep-permisos {
+  display: grid;
+  gap: 10px;
+}
+
+.cp-dep-permiso {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-2);
+}
+
+.cp-dep-permiso > div {
+  display: grid;
+  gap: 4px;
+}
+
+.cp-dep-permiso strong {
+  color: var(--color-text);
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.cp-dep-permiso small {
+  color: var(--color-text-muted);
+  font-size: 11px;
+}
+
+@media (max-width: 720px) {
+  .cp-dep-limites {
+    grid-template-columns: 1fr;
+  }
+}

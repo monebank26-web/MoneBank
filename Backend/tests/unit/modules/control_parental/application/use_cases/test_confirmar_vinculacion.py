@@ -3,88 +3,109 @@ from unittest.mock import Mock
 
 import pytest
 
-from app.modules.control_parental.application.use_cases._servicios import (
-    hash_codigo,
-)
+from app.modules.control_parental.application.use_cases._servicios import hash_codigo
 from app.modules.control_parental.application.use_cases.confirmar_vinculacion import (
     ConfirmarVinculacionUseCase,
 )
 from app.modules.control_parental.domain.entity.solicitud_control_parental import (
     SolicitudControlParental,
 )
+from app.core.security.roles import HIJO, INDEPENDIENTE, PADRE
 from app.shared.exceptions.control_parental_errors import (
     CodigoInvalido,
-    VinculacionDuplicada,
+    VinculacionNoAutorizada,
 )
 
 
-def construir_solicitud(id_solicitante=7, id_destino=8):
+def crear_solicitud():
     return SolicitudControlParental(
         id_solicitud=1,
-        id_usuario_solicitante=id_solicitante,
-        id_usuario_destino=id_destino,
+        id_usuario_solicitante=10,
+        id_usuario_destino=20,
         tipo_operacion=SolicitudControlParental.OPERACION_VINCULAR,
         token_hash=hash_codigo("123456"),
         fecha_expiracion=datetime.now(timezone.utc) + timedelta(minutes=15),
-        correo_confirmacion="hijo@example.com",
+        correo_confirmacion="hijo@correo.com",
+        id_control=5,
     )
 
 
-def crear_caso(solicitud, vinculacion_activa=None):
+def crear_repository(solicitud=None):
     repository = Mock()
     repository.buscar_solicitud_vigente.return_value = solicitud
-    repository.buscar_vinculacion_activa.return_value = vinculacion_activa
-    repository.guardar_vinculacion.return_value = {"id_control": 9}
-    return ConfirmarVinculacionUseCase(repository), repository
+    repository.buscar_solicitud_pendiente_por_solicitante.return_value = solicitud
+    repository.buscar_vinculacion_activa.return_value = None
+    repository.guardar_vinculacion.return_value = {"id_control": 5}
+    return repository
 
 
-def test_confirma_con_el_padre_que_pidio_el_codigo():
-    solicitud = construir_solicitud()
-    caso, repository = crear_caso(solicitud)
+def crear_uow():
+    return Mock()
 
-    resultado = caso.execute(7, "123456")
 
-    repository.buscar_solicitud_vigente.assert_called_once_with(
-        hash_codigo("123456"),
-        SolicitudControlParental.OPERACION_VINCULAR,
+def test_confirmar_vinculacion_valida_tipo_padre():
+    repository = crear_repository(crear_solicitud())
+    unit_of_work = crear_uow()
+
+    with pytest.raises(VinculacionNoAutorizada):
+        ConfirmarVinculacionUseCase(repository, unit_of_work).execute(
+            10,
+            "123456",
+            HIJO,
+        )
+
+    repository.buscar_solicitud_vigente.assert_not_called()
+    unit_of_work.usuarios.update.assert_not_called()
+
+
+def test_confirmar_vinculacion_permite_cuenta_independiente():
+    repository = crear_repository(crear_solicitud())
+    unit_of_work = crear_uow()
+
+    ConfirmarVinculacionUseCase(repository, unit_of_work).execute(
+        10,
+        "123456",
+        INDEPENDIENTE,
     )
-    repository.buscar_vinculacion_activa.assert_called_once_with(7, 8)
-    assert solicitud.usado is True
-    assert solicitud.estado == SolicitudControlParental.ESTADO_CONFIRMADA
+
+    repository.guardar_vinculacion.assert_called_once()
+
+
+def test_confirmar_vinculacion_actualiza_tipos_de_ambas_cuentas():
+    repository = crear_repository(crear_solicitud())
+    unit_of_work = crear_uow()
+
+    ConfirmarVinculacionUseCase(repository, unit_of_work).execute(
+        10,
+        "123456",
+        INDEPENDIENTE,
+    )
+
+    assert unit_of_work.usuarios.update.call_count == 2
+    unit_of_work.usuarios.update.assert_any_call(
+        10,
+        {"id_tipo_usuario": PADRE},
+    )
+    unit_of_work.usuarios.update.assert_any_call(
+        20,
+        {"id_tipo_usuario": HIJO},
+    )
+
+
+def test_confirmar_vinculacion_registra_intento_con_codigo_incorrecto():
+    solicitud = crear_solicitud()
+    repository = crear_repository(None)
+    repository.buscar_solicitud_pendiente_por_solicitante.return_value = solicitud
+    unit_of_work = crear_uow()
+
+    with pytest.raises(CodigoInvalido):
+        ConfirmarVinculacionUseCase(repository, unit_of_work).execute(
+            10,
+            "000000",
+            PADRE,
+        )
+
+    assert solicitud.intentos_fallidos == 1
     repository.actualizar_solicitud.assert_called_once_with(solicitud)
-    vinculacion = repository.guardar_vinculacion.call_args.args[0]
-    assert vinculacion.id_usuario_parental == 7
-    assert vinculacion.id_usuario_dependiente == 8
-    assert resultado == {"id_control": 9}
-
-
-def test_rechaza_codigo_de_otra_solicitud():
-    solicitud = construir_solicitud(id_solicitante=99)
-    caso, repository = crear_caso(solicitud)
-
-    with pytest.raises(CodigoInvalido):
-        caso.execute(7, "123456")
-
-    repository.actualizar_solicitud.assert_not_called()
     repository.guardar_vinculacion.assert_not_called()
-
-
-def test_rechaza_cuando_no_hay_solicitud_vigente():
-    caso, repository = crear_caso(None)
-
-    with pytest.raises(CodigoInvalido):
-        caso.execute(7, "123456")
-
-    repository.guardar_vinculacion.assert_not_called()
-
-
-def test_vinculacion_duplicada_cancela_solicitud():
-    solicitud = construir_solicitud()
-    caso, repository = crear_caso(solicitud, vinculacion_activa=Mock())
-
-    with pytest.raises(VinculacionDuplicada):
-        caso.execute(7, "123456")
-
-    assert solicitud.usado is True
-    assert solicitud.estado == SolicitudControlParental.ESTADO_CANCELADA
-    repository.guardar_vinculacion.assert_not_called()
+    unit_of_work.usuarios.update.assert_not_called()

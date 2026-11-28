@@ -1,0 +1,31 @@
+.cp-limite-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.cp-limite-campo {
+  display: grid;
+  gap: 7px;
+}
+
+.cp-limite-campo span {
+  color: var(--color-text-soft);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cp-limite-form > button {
+  grid-column: 1 / -1;
+  justify-self: start;
+}
+
+.cp-limite-nota {
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .cp-limite-form {
+    grid-template-columns: 1fr;
+  }
+}

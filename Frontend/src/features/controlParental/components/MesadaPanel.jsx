@@ -78,8 +78,8 @@ const MesadaPanel = ({ idHijo }) => {
     if (!window.confirm('¿Deseas cancelar esta mesada? Se conservará el historial.')) return;
     setError(''); setMensaje(''); setGuardando(true);
     try {
-      const data = await mesadaService.cancelar(idHijo);
-      setMesada(data);
+      await mesadaService.cancelar(idHijo);
+      setMesada(null);
       setEditando(false);
       setMensaje('La mesada fue cancelada.');
     } catch (e) {
@@ -87,9 +87,20 @@ const MesadaPanel = ({ idHijo }) => {
     } finally { setGuardando(false); }
   };
 
+  const cambiarEstado = async (estado) => {
+    setError(''); setMensaje(''); setGuardando(true);
+    try {
+      const data = await mesadaService.cambiarEstado(idHijo, estado);
+      setMesada(data);
+      setMensaje(estado === 'PAUSADA' ? 'La mesada fue pausada.' : 'La mesada fue reactivada.');
+    } catch (e) {
+      setError(e.response?.data?.detail || e.message || 'No se pudo cambiar el estado de la mesada.');
+    } finally { setGuardando(false); }
+  };
+
   if (cargando) return <section className="mesada-panel"><p>Cargando mesada...</p></section>;
 
-  const mostrarFormulario = !mesada || editando;
+  const mostrarFormulario = !mesada || editando || ['CANCELADA', 'FINALIZADA'].includes(mesada.estado);
 
   return (
     <section className="mesada-panel">
@@ -102,12 +113,26 @@ const MesadaPanel = ({ idHijo }) => {
           <span>{mesada.frecuencia} · {mesada.estado}</span>
           <small>Inicia: {mesada.fecha_inicio}</small>
           {mesada.proxima_ejecucion && <small>Próxima ejecución: {mesada.proxima_ejecucion}</small>}
-          <button className="mesada-panel__execute" type="button" onClick={ejecutar} disabled={guardando}>
-            {guardando ? 'Ejecutando...' : 'Ejecutar mesada ahora'}
-          </button>
+          {mesada.estado === 'PAUSADA' && <small>La mesada está pausada y no se ejecutará hasta reactivarla.</small>}
+          {mesada.estado === 'ACTIVA' && (
+            <button className="mesada-panel__execute" type="button" onClick={ejecutar} disabled={guardando}>
+              {guardando ? 'Ejecutando...' : 'Ejecutar mesada ahora'}
+            </button>
+          )}
           <div className="mesada-panel__actions">
-            <button type="button" onClick={iniciarEdicion} disabled={guardando}>Editar mesada</button>
-            <button type="button" onClick={cancelar} disabled={guardando}>Cancelar mesada</button>
+            {mesada.estado === 'ACTIVA' && (
+              <>
+                <button type="button" onClick={iniciarEdicion} disabled={guardando}>Editar mesada</button>
+                <button type="button" onClick={() => cambiarEstado('PAUSADA')} disabled={guardando}>Pausar mesada</button>
+                <button type="button" onClick={cancelar} disabled={guardando}>Cancelar mesada</button>
+              </>
+            )}
+            {mesada.estado === 'PAUSADA' && (
+              <>
+                <button type="button" onClick={() => cambiarEstado('ACTIVA')} disabled={guardando}>Reactivar mesada</button>
+                <button type="button" onClick={cancelar} disabled={guardando}>Cancelar mesada</button>
+              </>
+            )}
           </div>
         </div>
       ) : (

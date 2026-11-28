@@ -41,6 +41,22 @@ def tipos(repository, id_gasto=ID_GASTO, id_ingreso=ID_INGRESO):
     )
 
 
+def test_no_editar_transaccion_aprobada_por_control_parental():
+    repository = Mock()
+    solicitudes_gasto = Mock()
+    solicitudes_gasto.existe_solicitud_aprobada.return_value = True
+    repository.get_transaccion.return_value = Mock(id_transaccion=10)
+
+    with pytest.raises(TransaccionNoEditable):
+        ActualizarTransaccion(
+            repository,
+            solicitudes_gasto,
+        ).execute(10, datos_update(), 6)
+
+    repository.get_cuenta.assert_not_called()
+    repository.update_transaccion.assert_not_called()
+
+
 def test_actualizar_gasto_recalcula_saldo_exitosamente():
 
     repository = Mock()
