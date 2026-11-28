@@ -1,9 +1,14 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuthForm } from '../hooks/useAuthForm';
-import { CORREO_ADMIN, ROLES } from '../../../core/constants';
+import {
+  CORREO_ADMIN,
+  ROLES,
+  TIPOS_USUARIO,
+} from '../../../core/constants';
 import './Auth.css';
 import CampoContrasena from '../../../shared/components/CampoContrasena';
+import PanelMarcaAutenticacion from '../components/PanelMarcaAutenticacion';
 
 const evaluarSeguridadPassword = (password) => {
   if (!password) {
@@ -117,6 +122,9 @@ const RegisterPage = () => {
     email: '',
     password: '',
     confirmar: '',
+    idTipoUsuario: TIPOS_USUARIO.INDEPENDIENTE,
+    esMenor: false,
+    consentimientoTutor: false,
   });
 
   const [mostrarPassword, setMostrarPassword] =
@@ -136,9 +144,26 @@ const RegisterPage = () => {
     evaluarSeguridadPassword(form.password);
 
   const handleChange = (e) => {
-    setForm({
-      ...form,
-      [e.target.name]: e.target.value,
+    const { name, type, checked, value } = e.target;
+    const valor = type === 'checkbox' ? checked : value;
+
+    setForm((anterior) => {
+      if (
+        name === 'idTipoUsuario' &&
+        Number(valor) !== TIPOS_USUARIO.HIJO
+      ) {
+        return {
+          ...anterior,
+          idTipoUsuario: valor,
+          esMenor: false,
+          consentimientoTutor: false,
+        };
+      }
+
+      return {
+        ...anterior,
+        [name]: valor,
+      };
     });
   };
 
@@ -166,6 +191,17 @@ const RegisterPage = () => {
       return;
     }
 
+    if (
+      !esAdmin &&
+      Number(form.idTipoUsuario) === TIPOS_USUARIO.HIJO &&
+      !form.consentimientoTutor
+    ) {
+      setLocalError(
+        'La cuenta dependiente requiere el consentimiento del tutor.'
+      );
+      return;
+    }
+
     submit({
       nombres: form.nombres.trim(),
       apellidos: form.apellidos.trim(),
@@ -174,25 +210,17 @@ const RegisterPage = () => {
       rol: esAdmin
         ? ROLES.ADMIN
         : ROLES.INDEPENDIENTE,
-      esMenor: false,
+      idTipoUsuario: esAdmin
+        ? TIPOS_USUARIO.INDEPENDIENTE
+        : Number(form.idTipoUsuario),
+      esMenor: !esAdmin && form.esMenor,
+      consentimientoTutor: !esAdmin && form.consentimientoTutor,
     });
   };
 
   return (
     <div className="contenedor-autenticacion">
-      <video
-        id="video-fondo-pantalla"
-        autoPlay
-        muted
-        loop
-      >
-        <source
-          src="/video.mp4"
-          type="video/mp4"
-        />
-      </video>
-
-      <div className="capa-oscura-video" />
+      <PanelMarcaAutenticacion />
 
       <div className="tarjeta-autenticacion">
         <div className="marca-autenticacion">
@@ -262,6 +290,58 @@ const RegisterPage = () => {
               required
             />
           </div>
+
+          {!esAdmin && (
+            <div className="grupo-campo">
+              <label className="etiqueta-campo">
+                Tipo de cuenta
+              </label>
+
+              <select
+                className="campo-entrada"
+                name="idTipoUsuario"
+                value={form.idTipoUsuario}
+                onChange={handleChange}
+              >
+                <option value={TIPOS_USUARIO.INDEPENDIENTE}>
+                  Independiente
+                </option>
+                <option value={TIPOS_USUARIO.PADRE}>
+                  Padre o tutor
+                </option>
+                <option value={TIPOS_USUARIO.HIJO}>
+                  Hijo o dependiente
+                </option>
+              </select>
+            </div>
+          )}
+
+          {!esAdmin &&
+            Number(form.idTipoUsuario) ===
+              TIPOS_USUARIO.HIJO && (
+              <div className="grupo-campo registro-consentimiento">
+                <label className="etiqueta-checkbox">
+                  <input
+                    type="checkbox"
+                    name="esMenor"
+                    checked={form.esMenor}
+                    onChange={handleChange}
+                  />
+                  Soy menor de edad
+                </label>
+
+                <label className="etiqueta-checkbox">
+                  <input
+                    type="checkbox"
+                    name="consentimientoTutor"
+                    checked={form.consentimientoTutor}
+                    onChange={handleChange}
+                  />
+                  Confirmo que un padre o tutor autoriza la
+                  supervisión de esta cuenta
+                </label>
+              </div>
+            )}
 
           <div className="grupo-campo">
             <label className="etiqueta-campo">

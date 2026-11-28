@@ -47,6 +47,7 @@ class LoginUsuarioUseCase:
             "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
             "usuario_id": usuario.id_usuario,
             "id_rol": usuario.id_rol,
+            "id_tipo_usuario": getattr(usuario, "id_tipo_usuario", None),
             "nombres": usuario.nombres,
             "apellidos": usuario.apellidos,
             "correo": usuario.correo,

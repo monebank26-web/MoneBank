@@ -14,6 +14,8 @@ def test_crear_unit_of_work_usa_la_sesion_recibida():
     assert isinstance(unit_of_work, SqlAlchemyUnitOfWork)
     assert unit_of_work.transacciones.db is session
     assert unit_of_work.cuentas.db is session
+    assert unit_of_work.limites_parentales.db is session
+    assert unit_of_work.solicitudes_gasto.db is session
 
 
 def test_abrir_unit_of_work_cierra_la_sesion_al_salir():

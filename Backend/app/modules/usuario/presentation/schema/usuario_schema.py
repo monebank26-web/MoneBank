@@ -2,9 +2,10 @@ from datetime import date
 from datetime import datetime
 from typing import List, Optional
 
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
 from app.core.security.password_policy import validate_password
+from app.core.security.roles import HIJO, INDEPENDIENTE, PADRE
 from app.shared.constants.motivo_bloqueo import DESCRIPCION_MOTIVO_BLOQUEO
 
 
@@ -13,11 +14,34 @@ class UsuarioCreate(BaseModel):
     apellidos: str
     correo: EmailStr
     contrasena: str
+    id_tipo_usuario: int | None = Field(
+        default=None,
+        ge=PADRE,
+        le=INDEPENDIENTE,
+    )
+    es_menor: bool = False
+    consentimiento_tutor: bool = False
 
     @field_validator("contrasena")
     @classmethod
     def validar_contrasena(cls, value):
         return validate_password(value)
+
+    @model_validator(mode="after")
+    def validar_consentimiento(self):
+        tipo_usuario = self.id_tipo_usuario or INDEPENDIENTE
+
+        if self.es_menor and tipo_usuario != HIJO:
+            raise ValueError(
+                "Solo una cuenta dependiente puede marcarse como menor"
+            )
+
+        if tipo_usuario == HIJO and not self.consentimiento_tutor:
+            raise ValueError(
+                "La cuenta dependiente requiere consentimiento del tutor"
+            )
+
+        return self
 
 
 class UsuarioUpdate(BaseModel):
@@ -33,6 +57,7 @@ class UsuarioResponse(BaseModel):
     correo: EmailStr
     estado: str
     id_rol: Optional[int] = None
+    id_tipo_usuario: Optional[int] = None
     fecha_creacion: date
 
     class Config:

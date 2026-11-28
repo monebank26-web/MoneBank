@@ -17,4 +17,7 @@ export const mesadaService = {
 
   cancelar: (idHijo) =>
     apiClient.delete(`${BASE_URL}/hijos/${idHijo}/mesada`),
+
+  cambiarEstado: (idHijo, estado) =>
+    apiClient.patch(`${BASE_URL}/hijos/${idHijo}/mesada/estado`, { estado }),
 };

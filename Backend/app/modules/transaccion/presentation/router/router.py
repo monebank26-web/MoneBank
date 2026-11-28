@@ -8,6 +8,9 @@ from app.modules.transaccion.presentation.controller.transaccion_controller impo
     TransaccionController,
     get_transaccion_controller,
 )
+from app.modules.control_parental.presentation.schema.solicitud_gasto_schema import (
+    SolicitudGastoResponse,
+)
 from app.modules.transaccion.presentation.schema.trans_schema import (
     AbonoAhorroRequest,
     CategoriaResponse,
@@ -28,7 +31,7 @@ router = APIRouter(
 
 @router.post(
     "/gastos",
-    response_model=GastoResponse,
+    response_model=GastoResponse | SolicitudGastoResponse,
     status_code=201
 )
 def registrar_gasto(

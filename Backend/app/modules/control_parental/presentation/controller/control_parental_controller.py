@@ -16,6 +16,9 @@ from app.modules.control_parental.application.use_cases.dashboard_parental impor
     ObtenerResumenHijo,
     ObtenerTransaccionesHijo,
 )
+from app.modules.control_parental.application.use_cases.obtener_estado_control_parental import (
+    ObtenerEstadoControlParental,
+)
 from app.modules.control_parental.application.use_cases.obtener_vinculaciones import (
     ObtenerVinculacionesUseCase,
 )
@@ -82,6 +85,7 @@ class ControlParentalController:
             id_padre=current_user.id_usuario,
             nombre_hijo=data.nombre_hijo,
             correo_hijo=data.correo_hijo,
+            id_tipo_usuario_padre=current_user.id_tipo_usuario,
         )
         self.unit_of_work.commit()
         return resultado
@@ -91,11 +95,15 @@ class ControlParentalController:
         data: ConfirmarCodigoRequest,
         current_user,
     ):
-        caso_uso = ConfirmarVinculacionUseCase(self.unit_of_work.parentales)
+        caso_uso = ConfirmarVinculacionUseCase(
+            self.unit_of_work.parentales,
+            self.unit_of_work,
+        )
 
         resultado = caso_uso.execute(
             id_padre=current_user.id_usuario,
             codigo=data.codigo,
+            id_tipo_usuario_padre=current_user.id_tipo_usuario,
         )
         self.unit_of_work.commit()
         return resultado
@@ -106,6 +114,11 @@ class ControlParentalController:
         ).execute(
             current_user.id_usuario
         )
+
+    def obtener_estado(self, current_user):
+        return ObtenerEstadoControlParental(
+            self.repository
+        ).execute(current_user)
 
     def solicitar_desvinculacion(
         self,
@@ -118,6 +131,7 @@ class ControlParentalController:
         ).execute(
             current_user.id_usuario,
             data.correo_padre,
+            current_user.id_tipo_usuario,
         )
         self.unit_of_work.commit()
 
@@ -132,10 +146,12 @@ class ControlParentalController:
         current_user,
     ):
         ConfirmarDesvinculacionUseCase(
-            self.unit_of_work.parentales
+            self.unit_of_work.parentales,
+            self.unit_of_work,
         ).execute(
             current_user.id_usuario,
             data.codigo,
+            current_user.id_tipo_usuario,
         )
         self.unit_of_work.commit()
 

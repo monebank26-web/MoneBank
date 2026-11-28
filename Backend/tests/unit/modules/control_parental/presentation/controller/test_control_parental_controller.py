@@ -41,6 +41,7 @@ def test_solicitar_vinculacion_usa_uow_y_commitea(mock_use_case):
         id_padre=7,
         nombre_hijo="Ana",
         correo_hijo="ana@correo.com",
+        id_tipo_usuario_padre=current_user.id_tipo_usuario,
     )
     controller.unit_of_work.commit.assert_called_once()
     assert resultado == {"codigo": "123456"}
@@ -98,12 +99,38 @@ def test_confirmar_vinculacion_commitea(mock_use_case):
 
     resultado = controller.confirmar_vinculacion(data, current_user)
 
+    mock_use_case.assert_called_once_with(
+        controller.unit_of_work.parentales,
+        controller.unit_of_work,
+    )
     mock_use_case.return_value.execute.assert_called_once_with(
         id_padre=7,
         codigo="123456",
+        id_tipo_usuario_padre=current_user.id_tipo_usuario,
     )
     controller.unit_of_work.commit.assert_called_once()
     assert resultado == {"id_control": 9}
+
+
+@patch(
+    "app.modules.control_parental.presentation.controller."
+    "control_parental_controller.ObtenerEstadoControlParental"
+)
+def test_obtener_estado_usa_repository(mock_use_case):
+    controller = crear_controller()
+    current_user = Mock(id_usuario=7)
+    estado = {
+        "estado": "independiente",
+        "puede_ver_control_parental": True,
+    }
+    mock_use_case.return_value.execute.return_value = estado
+
+    resultado = controller.obtener_estado(current_user)
+
+    mock_use_case.assert_called_once_with(controller.repository)
+    mock_use_case.return_value.execute.assert_called_once_with(current_user)
+    controller.unit_of_work.commit.assert_not_called()
+    assert resultado == estado
 
 
 @patch(
@@ -142,3 +169,28 @@ def test_obtener_resumen_hijo_respeta_status_del_error(mock_use_case):
 
     assert excinfo.value.status_code == 401
     assert excinfo.value.detail == "sin acceso al hijo"
+
+
+@patch(
+    "app.modules.control_parental.presentation.controller."
+    "control_parental_controller.ConfirmarDesvinculacionUseCase"
+)
+def test_confirmar_desvinculacion_usa_uow_y_commitea(mock_use_case):
+
+    controller = crear_controller()
+    current_user = Mock(id_usuario=20)
+    data = ConfirmarCodigoRequest(codigo="123456")
+
+    resultado = controller.confirmar_desvinculacion(data, current_user)
+
+    mock_use_case.assert_called_once_with(
+        controller.unit_of_work.parentales,
+        controller.unit_of_work,
+    )
+    mock_use_case.return_value.execute.assert_called_once_with(
+        20,
+        "123456",
+        current_user.id_tipo_usuario,
+    )
+    controller.unit_of_work.commit.assert_called_once()
+    assert resultado == {"mensaje": "Cuenta desvinculada correctamente"}

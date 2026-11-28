@@ -153,3 +153,46 @@ class GestionarMesada:
         self.repository.guardar()
 
         return mesada
+
+    def cambiar_estado(
+        self,
+        id_padre,
+        id_hijo,
+        estado,
+    ):
+        vinculo = (
+            self._obtener_vinculo_y_validar_permiso(
+                id_padre,
+                id_hijo,
+            )
+        )
+
+        if estado not in {"ACTIVA", "PAUSADA"}:
+            raise ValueError(
+                "Solo se puede pausar o reactivar una mesada"
+            )
+
+        mesada = self.repository.obtener_por_control(
+            vinculo.id_control
+        )
+
+        if not mesada:
+            raise ValueError(
+                "No existe una mesada para este hijo"
+            )
+
+        transiciones = {
+            "ACTIVA": "PAUSADA",
+            "PAUSADA": "ACTIVA",
+        }
+
+        if transiciones.get(mesada.estado) != estado:
+            raise ValueError(
+                "No se puede cambiar el estado de la mesada"
+            )
+
+        mesada.estado = estado
+
+        self.repository.guardar()
+
+        return mesada

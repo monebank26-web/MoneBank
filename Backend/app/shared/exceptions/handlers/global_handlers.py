@@ -9,9 +9,19 @@ def register_global_exception_handlers(app: FastAPI):
 
     @app.exception_handler(RequestValidationError)
     async def validation_exception_handler(request: Request, exc: RequestValidationError):
+        detalles = [
+            {
+                "campo": ".".join(str(parte) for parte in error["loc"][1:]),
+                "mensaje": error["msg"],
+            }
+            for error in exc.errors()
+        ]
         return JSONResponse(
             status_code=422,
-            content=ErrorResponse(message="Datos de entrada inválidos").model_dump(exclude_none=True)
+            content=ErrorResponse(
+                message="Datos de entrada inválidos",
+                details=detalles,
+            ).model_dump(exclude_none=True)
         )
 
     @app.exception_handler(Exception)

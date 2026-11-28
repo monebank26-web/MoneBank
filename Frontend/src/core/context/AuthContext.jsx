@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { STORAGE_KEYS } from '../constants';
 import {
   guardarToken,
@@ -91,6 +91,24 @@ export const AuthProvider = ({ children }) => {
     setUser(null);
   };
 
+  const actualizarUsuario = useCallback((cambios) => {
+    setUser((usuarioActual) => {
+      if (!usuarioActual) return usuarioActual;
+
+      const actualizado =
+        typeof cambios === 'function'
+          ? cambios(usuarioActual)
+          : { ...usuarioActual, ...cambios };
+
+      localStorage.setItem(
+        STORAGE_KEYS.USER,
+        JSON.stringify(actualizado)
+      );
+
+      return actualizado;
+    });
+  }, []);
+
   const isAuthenticated = !!user && tokenVigente();
 
   return (
@@ -99,6 +117,7 @@ export const AuthProvider = ({ children }) => {
         user,
         login,
         logout,
+        actualizarUsuario,
         isAuthenticated,
         loading,
         motivo,

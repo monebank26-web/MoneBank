@@ -1,5 +1,7 @@
 from datetime import date
 from decimal import Decimal
+from typing import Literal
+
 from pydantic import BaseModel, Field, model_validator
 
 
@@ -21,7 +23,10 @@ class MesadaUpdate(BaseModel):
     frecuencia: str | None = None
     fecha_inicio: date | None = None
     fecha_fin: date | None = None
-    estado: str | None = None
+
+
+class MesadaEstadoRequest(BaseModel):
+    estado: Literal["ACTIVA", "PAUSADA"]
 
 
 class MesadaResponse(BaseModel):

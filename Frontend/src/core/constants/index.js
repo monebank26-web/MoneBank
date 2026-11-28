@@ -34,6 +34,12 @@ export const ROLES = {
   NORMAL: 'normal',
 };
 
+export const TIPOS_USUARIO = {
+  PADRE: 1,
+  HIJO: 2,
+  INDEPENDIENTE: 3,
+};
+
 export const CORREO_ADMIN = 'admin@monebank.com';
 
 export const PERIODOS_LIMITE = ['DIARIO', 'SEMANAL', 'MENSUAL'];

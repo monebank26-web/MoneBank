@@ -13,6 +13,7 @@ class RelacionResponse(BaseModel):
     id_control: int
     id_usuario_parental: int
     id_usuario_dependiente: int
+    nombre_hijo: str | None = None
     permiso_monitoreo: bool
     estado: str
     model_config = ConfigDict(from_attributes=True)
@@ -62,3 +63,11 @@ class TransaccionParentalResponse(BaseModel):
     id_tipo_transaccion: int | None = None
     id_categoria: int | None = None
     model_config = ConfigDict(from_attributes=True)
+
+
+class EstadoControlParentalResponse(BaseModel):
+    id_tipo_usuario: int | None = None
+    estado: str
+    es_padre: bool
+    es_hijo: bool
+    puede_ver_control_parental: bool

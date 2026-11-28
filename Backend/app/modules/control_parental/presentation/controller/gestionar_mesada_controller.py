@@ -9,6 +9,7 @@ from app.modules.control_parental.domain.interface.mesada_parental_repository im
     MesadaParentalRepository,
 )
 from app.modules.control_parental.presentation.schema.mesada_parental_schema import (
+    MesadaEstadoRequest,
     MesadaUpdate,
 )
 
@@ -51,6 +52,23 @@ class GestionarMesadaController:
             resultado = GestionarMesada(self.repository).cancelar(
                 current_user.id_usuario,
                 id_hijo,
+            )
+            self.unit_of_work.commit()
+            return resultado
+        except (PermissionError, ValueError) as error:
+            raise error_http(error) from error
+
+    def cambiar_estado_mesada(
+        self,
+        id_hijo: int,
+        data: MesadaEstadoRequest,
+        current_user,
+    ):
+        try:
+            resultado = GestionarMesada(self.repository).cambiar_estado(
+                current_user.id_usuario,
+                id_hijo,
+                data.estado,
             )
             self.unit_of_work.commit()
             return resultado
