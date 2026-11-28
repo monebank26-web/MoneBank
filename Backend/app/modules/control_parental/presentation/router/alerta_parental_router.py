@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from app.core.security.auth import require_tipo_usuario
-from app.core.security.roles import PADRE
+from app.core.security.roles import TIPOS_PARENTALES
 from app.modules.control_parental.presentation.controller.alerta_parental_controller import (
     AlertaParentalController,
     get_alerta_parental_controller,
@@ -19,7 +19,7 @@ router = APIRouter(
 
 @router.get("/alertas", response_model=list[AlertaParentalResponse])
 def obtener_alertas(
-    current_user=Depends(require_tipo_usuario(PADRE)),
+    current_user=Depends(require_tipo_usuario(*TIPOS_PARENTALES)),
     controller: AlertaParentalController = Depends(
         get_alerta_parental_controller
     ),
@@ -33,7 +33,7 @@ def obtener_alertas(
 )
 def obtener_alertas_del_hijo(
     id_hijo: int,
-    current_user=Depends(require_tipo_usuario(PADRE)),
+    current_user=Depends(require_tipo_usuario(*TIPOS_PARENTALES)),
     controller: AlertaParentalController = Depends(
         get_alerta_parental_controller
     ),

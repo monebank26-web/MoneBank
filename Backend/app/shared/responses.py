@@ -13,3 +13,4 @@ class ErrorResponse(BaseModel):
     success: bool = False
     message: str
     code: Optional[str] = None
+    details: Optional[Any] = None

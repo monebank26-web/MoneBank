@@ -16,6 +16,9 @@ from app.modules.control_parental.application.use_cases.dashboard_parental impor
     ObtenerResumenHijo,
     ObtenerTransaccionesHijo,
 )
+from app.modules.control_parental.application.use_cases.obtener_estado_control_parental import (
+    ObtenerEstadoControlParental,
+)
 from app.modules.control_parental.application.use_cases.obtener_vinculaciones import (
     ObtenerVinculacionesUseCase,
 )
@@ -92,7 +95,10 @@ class ControlParentalController:
         data: ConfirmarCodigoRequest,
         current_user,
     ):
-        caso_uso = ConfirmarVinculacionUseCase(self.unit_of_work.parentales)
+        caso_uso = ConfirmarVinculacionUseCase(
+            self.unit_of_work.parentales,
+            self.unit_of_work,
+        )
 
         resultado = caso_uso.execute(
             id_padre=current_user.id_usuario,
@@ -108,6 +114,11 @@ class ControlParentalController:
         ).execute(
             current_user.id_usuario
         )
+
+    def obtener_estado(self, current_user):
+        return ObtenerEstadoControlParental(
+            self.repository
+        ).execute(current_user)
 
     def solicitar_desvinculacion(
         self,

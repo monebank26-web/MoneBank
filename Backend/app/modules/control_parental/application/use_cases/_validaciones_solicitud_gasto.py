@@ -1,4 +1,4 @@
-from app.core.security.roles import HIJO, PADRE
+from app.core.security.roles import HIJO, TIPOS_PARENTALES
 from app.shared.exceptions.common import (
     CategoriaInvalida,
     CuentaInactiva,
@@ -25,7 +25,10 @@ def validar_dependiente_con_vinculo(unit_of_work, id_usuario):
         raise VinculacionNoEncontrada()
 
     padre = unit_of_work.usuarios.get_by_id(vinculo.id_usuario_parental)
-    if not padre or getattr(padre, "id_tipo_usuario", None) != PADRE:
+    if (
+        not padre
+        or getattr(padre, "id_tipo_usuario", None) not in TIPOS_PARENTALES
+    ):
         raise SolicitudGastoNoAutorizada(
             "No existe un usuario parental vinculado con el tipo correcto"
         )
@@ -35,7 +38,10 @@ def validar_dependiente_con_vinculo(unit_of_work, id_usuario):
 
 def validar_usuario_padre(unit_of_work, id_padre):
     usuario = unit_of_work.usuarios.get_by_id(id_padre)
-    if not usuario or getattr(usuario, "id_tipo_usuario", None) != PADRE:
+    if (
+        not usuario
+        or getattr(usuario, "id_tipo_usuario", None) not in TIPOS_PARENTALES
+    ):
         raise SolicitudGastoNoAutorizada(
             "El usuario autenticado no es un usuario parental"
         )

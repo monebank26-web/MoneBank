@@ -86,9 +86,26 @@ def test_estado_invalido_falla():
         )
 
 
-def test_rol_no_autorizado_falla():
+def test_independiente_ve_historial_como_padre():
     unit_of_work = construir_uow()
-    current_user = SimpleNamespace(id_usuario=40, id_tipo_usuario=3)
+    solicitudes = [SimpleNamespace(id_usuario_dependiente=20)]
+    unit_of_work.solicitudes_gasto.listar_por_padre.return_value = solicitudes
+    current_user = SimpleNamespace(id_usuario=30, id_tipo_usuario=3)
+
+    resultado = ObtenerHistorialSolicitudesGasto(unit_of_work).execute(
+        current_user
+    )
+
+    assert resultado == solicitudes
+    unit_of_work.solicitudes_gasto.listar_por_padre.assert_called_once_with(
+        30,
+        None,
+    )
+
+
+def test_tipo_no_autorizado_falla():
+    unit_of_work = construir_uow()
+    current_user = SimpleNamespace(id_usuario=40, id_tipo_usuario=0)
 
     with pytest.raises(SolicitudGastoNoAutorizada):
         ObtenerHistorialSolicitudesGasto(unit_of_work).execute(current_user)

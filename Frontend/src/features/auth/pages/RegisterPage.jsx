@@ -143,12 +143,26 @@ const RegisterPage = () => {
     evaluarSeguridadPassword(form.password);
 
   const handleChange = (e) => {
-    const valor = e.target.type === 'checkbox'
-      ? e.target.checked
-      : e.target.value;
-    setForm({
-      ...form,
-      [e.target.name]: valor,
+    const { name, type, checked, value } = e.target;
+    const valor = type === 'checkbox' ? checked : value;
+
+    setForm((anterior) => {
+      if (
+        name === 'idTipoUsuario' &&
+        Number(valor) !== TIPOS_USUARIO.HIJO
+      ) {
+        return {
+          ...anterior,
+          idTipoUsuario: valor,
+          esMenor: false,
+          consentimientoTutor: false,
+        };
+      }
+
+      return {
+        ...anterior,
+        [name]: valor,
+      };
     });
   };
 

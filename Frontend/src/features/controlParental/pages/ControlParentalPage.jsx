@@ -1,10 +1,17 @@
 import React, { useState } from 'react';
+import { useAuth } from '../../../core/context/AuthContext';
+import { TIPOS_USUARIO } from '../../../core/constants';
 import { useControlParental } from '../hooks/useControlParental';
+import {
+  notificarRelacionesActualizadas,
+} from '../hooks/useEstadoControlParental';
 import { controlParentalService } from '../services/controlParentalServices';
 import ModalCodigoParental from '../components/ModalCodigoParental';
 import './ControlParentalPage.css';
 
 const ControlParentalPage = () => {
+  const { actualizarUsuario } = useAuth();
+
   const {
     relaciones,
     cargando,
@@ -55,6 +62,12 @@ const ControlParentalPage = () => {
       );
 
       if (resultado) {
+        if (modal === 'vinculacion') {
+          actualizarUsuario({
+            id_tipo_usuario: TIPOS_USUARIO.PADRE,
+          });
+        }
+        notificarRelacionesActualizadas();
         setModal(null);
       }
 

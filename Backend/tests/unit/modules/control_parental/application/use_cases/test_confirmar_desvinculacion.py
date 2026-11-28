@@ -13,9 +13,11 @@ from app.modules.control_parental.domain.entity.control_parental import (
 from app.modules.control_parental.domain.entity.solicitud_control_parental import (
     SolicitudControlParental,
 )
+from app.core.security.roles import HIJO, INDEPENDIENTE
 from app.shared.exceptions.control_parental_errors import (
     CodigoIntentosAgotados,
     CodigoInvalido,
+    VinculacionNoAutorizada,
     VinculacionNoEncontrada,
 )
 
@@ -33,12 +35,15 @@ def crear_solicitud(id_hijo=20, id_padre=10, id_control=5):
     )
 
 
-def crear_repository(solicitud=None, vinculacion=None):
+def crear_repository(solicitud=None, vinculacion=None, vinculaciones_restantes=None):
     repository = Mock()
     repository.buscar_solicitud_vigente.return_value = solicitud
     repository.buscar_vinculacion_activa.return_value = vinculacion
     repository.actualizar_solicitud.return_value = solicitud
     repository.actualizar_vinculacion.return_value = vinculacion
+    repository.listar_vinculaciones.return_value = (
+        vinculaciones_restantes or []
+    )
     return repository
 
 
@@ -131,3 +136,70 @@ def test_confirmar_desvinculacion_agota_intentos():
     assert solicitud.intentos_fallidos == 5
     repository.actualizar_solicitud.assert_called_once_with(solicitud)
     unit_of_work.limites_parentales.desactivar_por_control.assert_not_called()
+
+
+def test_confirmar_desvinculacion_rechaza_tipo_no_dependiente():
+    repository = crear_repository(
+        crear_solicitud(),
+        ControlParental(5, 10, 20),
+    )
+    unit_of_work = Mock()
+
+    with pytest.raises(VinculacionNoAutorizada):
+        ConfirmarDesvinculacionUseCase(
+            repository,
+            unit_of_work,
+        ).execute(20, "123456", INDEPENDIENTE)
+
+    repository.buscar_solicitud_vigente.assert_not_called()
+    unit_of_work.usuarios.update.assert_not_called()
+
+
+def test_confirmar_desvinculacion_ultimo_vinculo_devuelve_a_independientes():
+    solicitud = crear_solicitud()
+    vinculacion = ControlParental(5, 10, 20)
+    repository = crear_repository(solicitud, vinculacion)
+    unit_of_work = Mock()
+
+    ConfirmarDesvinculacionUseCase(repository, unit_of_work).execute(
+        20,
+        "123456",
+        HIJO,
+    )
+
+    assert unit_of_work.usuarios.update.call_count == 2
+    unit_of_work.usuarios.update.assert_any_call(
+        20,
+        {"id_tipo_usuario": INDEPENDIENTE},
+    )
+    unit_of_work.usuarios.update.assert_any_call(
+        10,
+        {"id_tipo_usuario": INDEPENDIENTE},
+    )
+
+
+def test_confirmar_desvinculacion_con_otros_hijos_mantiene_al_padre():
+    solicitud = crear_solicitud()
+    vinculacion = ControlParental(5, 10, 20)
+    otro_vinculo = {
+        "id_control": 6,
+        "id_usuario_parental": 10,
+        "id_usuario_dependiente": 21,
+    }
+    repository = crear_repository(
+        solicitud,
+        vinculacion,
+        vinculaciones_restantes=[otro_vinculo],
+    )
+    unit_of_work = Mock()
+
+    ConfirmarDesvinculacionUseCase(repository, unit_of_work).execute(
+        20,
+        "123456",
+        HIJO,
+    )
+
+    unit_of_work.usuarios.update.assert_called_once_with(
+        20,
+        {"id_tipo_usuario": INDEPENDIENTE},
+    )

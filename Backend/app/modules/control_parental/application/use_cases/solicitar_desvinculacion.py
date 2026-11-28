@@ -8,7 +8,7 @@ from ...domain.entity.solicitud_control_parental import (
     SolicitudControlParental,
 )
 
-from app.core.security.roles import HIJO, PADRE
+from app.core.security.roles import HIJO, TIPOS_PARENTALES
 from app.shared.exceptions.control_parental_errors import (
     CorreoPadreNoCoincide,
     VinculacionNoAutorizada,
@@ -33,7 +33,10 @@ class SolicitarDesvinculacionUseCase:
 
         if not padre:
             raise CorreoPadreNoCoincide()
-        if getattr(padre, "id_tipo_usuario", None) != PADRE:
+        if (
+            getattr(padre, "id_tipo_usuario", None)
+            not in TIPOS_PARENTALES
+        ):
             raise VinculacionNoAutorizada()
 
         vinculacion = (

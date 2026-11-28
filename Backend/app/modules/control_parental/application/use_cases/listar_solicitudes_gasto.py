@@ -1,4 +1,4 @@
-from app.core.security.roles import HIJO, PADRE
+from app.core.security.roles import HIJO, TIPOS_PARENTALES
 from app.modules.control_parental.application.use_cases._validaciones_solicitud_gasto import (
     validar_padre_vinculado,
     validar_usuario_padre,
@@ -54,7 +54,7 @@ class ObtenerSolicitudGasto:
         id_usuario = current_user.id_usuario
         tipo_usuario = getattr(current_user, "id_tipo_usuario", None)
 
-        if tipo_usuario == PADRE:
+        if tipo_usuario in TIPOS_PARENTALES:
             vinculo = validar_padre_vinculado(
                 self.unit_of_work,
                 id_usuario,

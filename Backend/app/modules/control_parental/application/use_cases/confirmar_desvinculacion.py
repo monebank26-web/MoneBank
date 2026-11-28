@@ -2,7 +2,7 @@ from ._servicios import hash_codigo
 from ...domain.entity.solicitud_control_parental import (
     SolicitudControlParental,
 )
-from app.core.security.roles import HIJO
+from app.core.security.roles import HIJO, INDEPENDIENTE
 from app.shared.exceptions.control_parental_errors import (
     CodigoInvalido,
     VinculacionNoAutorizada,
@@ -77,5 +77,38 @@ class ConfirmarDesvinculacionUseCase:
             id_control
         )
         self.unit_of_work.mesadas.cancelar_por_control(id_control)
+
+        id_hijo = solicitud.id_usuario_solicitante
+        id_padre = vinculacion.id_usuario_parental
+
+        self.unit_of_work.usuarios.update(
+            id_hijo,
+            {"id_tipo_usuario": INDEPENDIENTE},
+        )
+
+        vinculos_restantes = (
+            self.repository.listar_vinculaciones(id_padre) or []
+        )
+
+        def es_vinculo_del_padre(vinculo):
+            if isinstance(vinculo, dict):
+                return (
+                    vinculo.get("id_usuario_parental") == id_padre
+                    and vinculo.get("id_control") != id_control
+                )
+            return (
+                getattr(vinculo, "id_usuario_parental", None) == id_padre
+                and getattr(vinculo, "id_control", None) != id_control
+            )
+
+        padre_sigue_vinculado = any(
+            es_vinculo_del_padre(vinculo)
+            for vinculo in vinculos_restantes
+        )
+        if not padre_sigue_vinculado:
+            self.unit_of_work.usuarios.update(
+                id_padre,
+                {"id_tipo_usuario": INDEPENDIENTE},
+            )
 
         return resultado

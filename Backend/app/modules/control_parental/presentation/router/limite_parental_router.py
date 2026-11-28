@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from app.core.security.auth import require_tipo_usuario
-from app.core.security.roles import PADRE
+from app.core.security.roles import TIPOS_PARENTALES
 from app.modules.control_parental.presentation.controller.limite_parental_controller import (
     LimiteParentalController,
     get_limite_parental_controller,
@@ -24,7 +24,7 @@ router = APIRouter(
 )
 def obtener_limite_parental(
     id_hijo: int,
-    current_user=Depends(require_tipo_usuario(PADRE)),
+    current_user=Depends(require_tipo_usuario(*TIPOS_PARENTALES)),
     controller: LimiteParentalController = Depends(
         get_limite_parental_controller
     ),
@@ -39,7 +39,7 @@ def obtener_limite_parental(
 def configurar_limite_parental(
     id_hijo: int,
     data: LimiteParentalRequest,
-    current_user=Depends(require_tipo_usuario(PADRE)),
+    current_user=Depends(require_tipo_usuario(*TIPOS_PARENTALES)),
     controller: LimiteParentalController = Depends(
         get_limite_parental_controller
     ),

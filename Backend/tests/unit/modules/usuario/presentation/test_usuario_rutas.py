@@ -430,6 +430,24 @@ def test_motivo_invalido_devuelve_422(entorno, payload, mensaje):
     assert_sin_contrasena(respuesta.json())
 
 
+def test_registro_invalido_devuelve_el_campo_con_error(entorno):
+    cliente, app, _ = entorno
+
+    respuesta = cliente.post(
+        "/usuarios/",
+        json={
+            "nombres": "Ana",
+            "apellidos": "Perez",
+            "correo": "ana@example.com",
+            "contrasena": "password1",
+        },
+    )
+
+    assert respuesta.status_code == 422
+    assert respuesta.json()["details"][0]["campo"] == "contrasena"
+    assert_sin_contrasena(respuesta.json())
+
+
 def test_autodesactivacion_devuelve_400_con_codigo(entorno):
     cliente, app, _ = entorno
     autenticar_admin(app)

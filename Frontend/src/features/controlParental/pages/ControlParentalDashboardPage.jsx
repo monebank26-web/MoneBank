@@ -1,6 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { formatMoney, formatFechaConHora } from '../../../core/utils/format';
 import { controlParentalDashboardService as service } from '../services/controlParentalDashboardService';
+import {
+  EVENTO_RELACIONES_ACTUALIZADAS,
+  useEstadoControlParental,
+} from '../hooks/useEstadoControlParental';
 import './ControlParentalDashboardPage.css';
 import ControlParentalPage from './ControlParentalPage';
 import MesadaPanel from '../components/MesadaPanel';
@@ -10,6 +14,8 @@ import ConfiguracionLimites from '../components/ConfiguracionLimites';
 
 
 const ControlParentalDashboardPage = () => {
+  const { estado: estadoParental } = useEstadoControlParental();
+
   const [mostrarVinculacion, setMostrarVinculacion] = useState(false);
   const [hijos, setHijos] = useState([]);
   const [hijoSeleccionado, setHijoSeleccionado] = useState(null);
@@ -43,27 +49,36 @@ const ControlParentalDashboardPage = () => {
 
   
 
-  useEffect(() => {
-    const cargar = async () => {
-      try {
-        const [dataHijos, dataAlertas, dataSolicitudes] = await Promise.all([
-          service.listarHijos(),
-          service.obtenerAlertas().catch(() => []),
-          service.listarSolicitudesPendientes().catch(() => []),
-        ]);
-        setHijos(Array.isArray(dataHijos) ? dataHijos : []);
-        setAlertas(Array.isArray(dataAlertas) ? dataAlertas : []);
-        setSolicitudes(
-          Array.isArray(dataSolicitudes) ? dataSolicitudes : []
-        );
-      } catch (e) {
-        setError(e.message || 'No se pudieron cargar los hijos vinculados.');
-      } finally {
-        setCargando(false);
-      }
-    };
-    cargar();
+  const cargar = useCallback(async () => {
+    setCargando(true);
+    try {
+      const [dataHijos, dataAlertas, dataSolicitudes] = await Promise.all([
+        service.listarHijos(),
+        service.obtenerAlertas().catch(() => []),
+        service.listarSolicitudesPendientes().catch(() => []),
+      ]);
+      setHijos(Array.isArray(dataHijos) ? dataHijos : []);
+      setAlertas(Array.isArray(dataAlertas) ? dataAlertas : []);
+      setSolicitudes(
+        Array.isArray(dataSolicitudes) ? dataSolicitudes : []
+      );
+    } catch (e) {
+      setError(e.message || 'No se pudieron cargar los hijos vinculados.');
+    } finally {
+      setCargando(false);
+    }
   }, []);
+
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
+
+  useEffect(() => {
+    window.addEventListener(EVENTO_RELACIONES_ACTUALIZADAS, cargar);
+    return () => {
+      window.removeEventListener(EVENTO_RELACIONES_ACTUALIZADAS, cargar);
+    };
+  }, [cargar]);
 
   const seleccionarHijo = async (hijo) => {
     setHijoSeleccionado(hijo);
@@ -142,6 +157,22 @@ const ControlParentalDashboardPage = () => {
     }
   };
 
+  if (estadoParental && !estadoParental.puede_ver_control_parental) {
+    return (
+      <div className="cp-dashboard">
+        <section className="cp-empty">
+          <h2>Control parental no disponible</h2>
+          <p>
+            Esta sección solo está disponible para cuentas independientes y
+            cuentas con dependientes vinculados. Si tu cuenta está vinculada
+            como dependiente, desvincúlala desde «Mi perfil» para volver a
+            verla.
+          </p>
+        </section>
+      </div>
+    );
+  }
+
   if (cargando) return <div className="cp-dashboard"><p>Cargando control parental...</p></div>;
 
   return (
@@ -156,8 +187,8 @@ const ControlParentalDashboardPage = () => {
           }
         >
           {mostrarVinculacion
-            ? 'Volver a mis hijos'
-            : 'Vincular otra cuenta'}
+            ? (hijos.length ? 'Volver a mis hijos' : 'Ver mis hijos')
+            : (hijos.length ? 'Vincular otra cuenta' : 'Vincular cuenta')}
         </button>
       </div>
 

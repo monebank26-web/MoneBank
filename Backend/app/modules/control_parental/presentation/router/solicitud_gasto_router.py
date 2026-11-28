@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends
 
 from app.core.security.auth import require_tipo_usuario
-from app.core.security.roles import HIJO, PADRE
+from app.core.security.roles import HIJO, TIPOS_PARENTALES
 from app.modules.control_parental.presentation.controller.solicitud_gasto_controller import (
     SolicitudGastoController,
     get_solicitud_gasto_controller,
@@ -39,7 +39,7 @@ def crear_solicitud_gasto(
 )
 def listar_solicitudes_pendientes(
     id_dependiente: int | None = None,
-    current_user=Depends(require_tipo_usuario(PADRE)),
+    current_user=Depends(require_tipo_usuario(*TIPOS_PARENTALES)),
     controller: SolicitudGastoController = Depends(
         get_solicitud_gasto_controller
     ),
@@ -54,7 +54,7 @@ def listar_solicitudes_pendientes(
 def obtener_historial_solicitudes(
     id_dependiente: int | None = None,
     estado: str | None = None,
-    current_user=Depends(require_tipo_usuario(PADRE, HIJO)),
+    current_user=Depends(require_tipo_usuario(*TIPOS_PARENTALES, HIJO)),
     controller: SolicitudGastoController = Depends(
         get_solicitud_gasto_controller
     ),
@@ -72,7 +72,7 @@ def obtener_historial_solicitudes(
 )
 def aprobar_solicitud_gasto(
     id_solicitud: int,
-    current_user=Depends(require_tipo_usuario(PADRE)),
+    current_user=Depends(require_tipo_usuario(*TIPOS_PARENTALES)),
     controller: SolicitudGastoController = Depends(
         get_solicitud_gasto_controller
     ),
@@ -86,7 +86,7 @@ def aprobar_solicitud_gasto(
 )
 def rechazar_solicitud_gasto(
     id_solicitud: int,
-    current_user=Depends(require_tipo_usuario(PADRE)),
+    current_user=Depends(require_tipo_usuario(*TIPOS_PARENTALES)),
     controller: SolicitudGastoController = Depends(
         get_solicitud_gasto_controller
     ),
@@ -100,7 +100,7 @@ def rechazar_solicitud_gasto(
 )
 def obtener_solicitud_gasto(
     id_solicitud: int,
-    current_user=Depends(require_tipo_usuario(PADRE, HIJO)),
+    current_user=Depends(require_tipo_usuario(*TIPOS_PARENTALES, HIJO)),
     controller: SolicitudGastoController = Depends(
         get_solicitud_gasto_controller
     ),

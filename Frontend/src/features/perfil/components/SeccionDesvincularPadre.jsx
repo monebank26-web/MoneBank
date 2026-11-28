@@ -1,9 +1,13 @@
 import React, { useState } from 'react';
 import { useAuth } from '../../../core/context/AuthContext';
+import { TIPOS_USUARIO } from '../../../core/constants';
 import { controlParentalService } from '../../controlParental/services/controlParentalServices';
+import {
+  notificarRelacionesActualizadas,
+} from '../../controlParental/hooks/useEstadoControlParental';
 
 const SeccionDesvincularPadre = ({ relacion, onDesvinculado }) => {
-  const { user } = useAuth();
+  const { user, actualizarUsuario } = useAuth();
 
   const [correoPadre, setCorreoPadre] = useState('');
   const [codigo, setCodigo] = useState('');
@@ -59,6 +63,11 @@ const SeccionDesvincularPadre = ({ relacion, onDesvinculado }) => {
       await controlParentalService.confirmarDesvinculacion(
         codigo
       );
+
+      actualizarUsuario({
+        id_tipo_usuario: TIPOS_USUARIO.INDEPENDIENTE,
+      });
+      notificarRelacionesActualizadas();
 
       if (onDesvinculado) {
         await onDesvinculado();

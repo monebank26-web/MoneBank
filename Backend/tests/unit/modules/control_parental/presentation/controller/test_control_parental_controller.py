@@ -99,6 +99,10 @@ def test_confirmar_vinculacion_commitea(mock_use_case):
 
     resultado = controller.confirmar_vinculacion(data, current_user)
 
+    mock_use_case.assert_called_once_with(
+        controller.unit_of_work.parentales,
+        controller.unit_of_work,
+    )
     mock_use_case.return_value.execute.assert_called_once_with(
         id_padre=7,
         codigo="123456",
@@ -106,6 +110,27 @@ def test_confirmar_vinculacion_commitea(mock_use_case):
     )
     controller.unit_of_work.commit.assert_called_once()
     assert resultado == {"id_control": 9}
+
+
+@patch(
+    "app.modules.control_parental.presentation.controller."
+    "control_parental_controller.ObtenerEstadoControlParental"
+)
+def test_obtener_estado_usa_repository(mock_use_case):
+    controller = crear_controller()
+    current_user = Mock(id_usuario=7)
+    estado = {
+        "estado": "independiente",
+        "puede_ver_control_parental": True,
+    }
+    mock_use_case.return_value.execute.return_value = estado
+
+    resultado = controller.obtener_estado(current_user)
+
+    mock_use_case.assert_called_once_with(controller.repository)
+    mock_use_case.return_value.execute.assert_called_once_with(current_user)
+    controller.unit_of_work.commit.assert_not_called()
+    assert resultado == estado
 
 
 @patch(

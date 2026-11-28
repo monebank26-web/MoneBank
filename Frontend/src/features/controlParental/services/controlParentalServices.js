@@ -18,6 +18,10 @@ export const controlParentalService = {
     return apiClient.get('/control-parental/vinculaciones');
   },
 
+  obtenerEstado: () => {
+    return apiClient.get('/control-parental/estado');
+  },
+
   solicitarDesvinculacion: (correoPadre) => {
     return apiClient.post('/control-parental/desvinculaciones', {
       correo_padre: correoPadre,

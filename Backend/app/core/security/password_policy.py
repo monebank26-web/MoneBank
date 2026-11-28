@@ -25,7 +25,7 @@ def validate_password(password: str) -> str:
             "La contraseña debe contener al menos un número"
         )
 
-    if not re.search(r"[!@#$%^&*(),.?\":{}|<>_\-]", password):
+    if not re.search(r"[^A-Za-z0-9]", password):
         raise ValueError(
             "La contraseña debe contener al menos un carácter especial"
         )

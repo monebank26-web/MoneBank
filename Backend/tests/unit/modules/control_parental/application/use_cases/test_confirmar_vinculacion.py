@@ -10,7 +10,7 @@ from app.modules.control_parental.application.use_cases.confirmar_vinculacion im
 from app.modules.control_parental.domain.entity.solicitud_control_parental import (
     SolicitudControlParental,
 )
-from app.core.security.roles import HIJO, PADRE
+from app.core.security.roles import HIJO, INDEPENDIENTE, PADRE
 from app.shared.exceptions.control_parental_errors import (
     CodigoInvalido,
     VinculacionNoAutorizada,
@@ -39,26 +39,67 @@ def crear_repository(solicitud=None):
     return repository
 
 
+def crear_uow():
+    return Mock()
+
+
 def test_confirmar_vinculacion_valida_tipo_padre():
     repository = crear_repository(crear_solicitud())
+    unit_of_work = crear_uow()
 
     with pytest.raises(VinculacionNoAutorizada):
-        ConfirmarVinculacionUseCase(repository).execute(
+        ConfirmarVinculacionUseCase(repository, unit_of_work).execute(
             10,
             "123456",
             HIJO,
         )
 
     repository.buscar_solicitud_vigente.assert_not_called()
+    unit_of_work.usuarios.update.assert_not_called()
+
+
+def test_confirmar_vinculacion_permite_cuenta_independiente():
+    repository = crear_repository(crear_solicitud())
+    unit_of_work = crear_uow()
+
+    ConfirmarVinculacionUseCase(repository, unit_of_work).execute(
+        10,
+        "123456",
+        INDEPENDIENTE,
+    )
+
+    repository.guardar_vinculacion.assert_called_once()
+
+
+def test_confirmar_vinculacion_actualiza_tipos_de_ambas_cuentas():
+    repository = crear_repository(crear_solicitud())
+    unit_of_work = crear_uow()
+
+    ConfirmarVinculacionUseCase(repository, unit_of_work).execute(
+        10,
+        "123456",
+        INDEPENDIENTE,
+    )
+
+    assert unit_of_work.usuarios.update.call_count == 2
+    unit_of_work.usuarios.update.assert_any_call(
+        10,
+        {"id_tipo_usuario": PADRE},
+    )
+    unit_of_work.usuarios.update.assert_any_call(
+        20,
+        {"id_tipo_usuario": HIJO},
+    )
 
 
 def test_confirmar_vinculacion_registra_intento_con_codigo_incorrecto():
     solicitud = crear_solicitud()
     repository = crear_repository(None)
     repository.buscar_solicitud_pendiente_por_solicitante.return_value = solicitud
+    unit_of_work = crear_uow()
 
     with pytest.raises(CodigoInvalido):
-        ConfirmarVinculacionUseCase(repository).execute(
+        ConfirmarVinculacionUseCase(repository, unit_of_work).execute(
             10,
             "000000",
             PADRE,
@@ -67,3 +108,4 @@ def test_confirmar_vinculacion_registra_intento_con_codigo_incorrecto():
     assert solicitud.intentos_fallidos == 1
     repository.actualizar_solicitud.assert_called_once_with(solicitud)
     repository.guardar_vinculacion.assert_not_called()
+    unit_of_work.usuarios.update.assert_not_called()
