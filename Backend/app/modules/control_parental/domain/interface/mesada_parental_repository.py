@@ -20,11 +20,19 @@ class MesadaParentalRepository(ABC):
         pass
 
     @abstractmethod
+    def obtener_por_control(self, id_control):
+        pass
+
+    @abstractmethod
     def crear(self, model):
         pass
 
     @abstractmethod
     def guardar(self):
+        pass
+
+    @abstractmethod
+    def cancelar_por_control(self, id_control):
         pass
 
     @staticmethod

@@ -10,6 +10,7 @@ class LoginResponse(BaseModel):
 
     usuario_id: int
     id_rol: int
+    id_tipo_usuario: int | None = None
 
     nombres: str
     apellidos: str

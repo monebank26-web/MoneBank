@@ -17,8 +17,9 @@ from app.shared.exceptions.common import (
 
 class ActualizarTransaccion:
 
-    def __init__(self, repository: TransaccionRepository):
+    def __init__(self, repository: TransaccionRepository, solicitudes_gasto=None):
         self.repository = repository
+        self.solicitudes_gasto = solicitudes_gasto
 
     def execute(self, id_transaccion, datos, id_usuario):
 
@@ -26,6 +27,16 @@ class ActualizarTransaccion:
 
         if not transaccion:
             raise TransaccionesNoEncontrado()
+
+        if (
+            self.solicitudes_gasto
+            and self.solicitudes_gasto.existe_solicitud_aprobada(
+                id_transaccion
+            )
+        ):
+            raise TransaccionNoEditable(
+                "No se puede editar una transacción aprobada por control parental"
+            )
 
         cuenta = self.repository.get_cuenta(transaccion.id_cuenta)
 

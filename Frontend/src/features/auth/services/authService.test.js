@@ -37,6 +37,57 @@ describe('toFrontend', () => {
   });
 });
 
+describe('register', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('envía el tipo de usuario y el consentimiento del tutor', async () => {
+    apiClient.post.mockResolvedValue(USUARIO_BASE);
+
+    await authService.register({
+      nombres: 'Ana',
+      apellidos: 'Perez',
+      email: 'ana@example.com',
+      password: 'Password1!',
+      idTipoUsuario: 2,
+      esMenor: true,
+      consentimientoTutor: true,
+    });
+
+    expect(apiClient.post).toHaveBeenCalledWith('/usuarios/', {
+      nombres: 'Ana',
+      apellidos: 'Perez',
+      correo: 'ana@example.com',
+      contrasena: 'Password1!',
+      id_tipo_usuario: 2,
+      es_menor: true,
+      consentimiento_tutor: true,
+    });
+  });
+});
+
+describe('login', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('conserva el tipo de usuario en el objeto frontend', async () => {
+    apiClient.post.mockResolvedValue({
+      ...USUARIO_BASE,
+      access_token: 'token',
+      id_tipo_usuario: 2,
+    });
+
+    const usuario = await authService.login({
+      email: 'ana@example.com',
+      password: 'Password1!',
+    });
+
+    expect(usuario.id_tipo_usuario).toBe(2);
+  });
+});
+
 describe('desbloquearUsuario', () => {
   it('llama al endpoint de desbloqueo del usuario', async () => {
     apiClient.put.mockResolvedValue({});

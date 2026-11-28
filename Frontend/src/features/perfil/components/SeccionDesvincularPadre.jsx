@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useAuth } from '../../../core/context/AuthContext';
 import { controlParentalService } from '../../controlParental/services/controlParentalServices';
 
-const SeccionDesvincularPadre = ({ relacion }) => {
+const SeccionDesvincularPadre = ({ relacion, onDesvinculado }) => {
   const { user } = useAuth();
 
   const [correoPadre, setCorreoPadre] = useState('');
@@ -59,6 +59,10 @@ const SeccionDesvincularPadre = ({ relacion }) => {
       await controlParentalService.confirmarDesvinculacion(
         codigo
       );
+
+      if (onDesvinculado) {
+        await onDesvinculado();
+      }
 
       setCodigo('');
       setCorreoPadre('');

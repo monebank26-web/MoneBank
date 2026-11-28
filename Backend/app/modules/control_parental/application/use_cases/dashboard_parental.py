@@ -11,7 +11,22 @@ class ListarHijosParentales:
         self.repository = repository
 
     def execute(self, id_padre):
-        return self.repository.listar_hijos(id_padre)
+        hijos = self.repository.listar_hijos(id_padre)
+        for hijo in hijos:
+            permisos = {
+                permiso.nombre_permiso: permiso.permitido
+                for permiso in self.repository.listar_permisos(
+                    hijo["id_control"]
+                )
+            }
+            if not permisos.get("CONSULTAR_PERFIL", False):
+                hijo["nombres"] = ""
+                hijo["apellidos"] = ""
+                hijo["correo"] = ""
+            if not permisos.get("CONSULTAR_SALDO", False):
+                hijo["saldo"] = 0
+                hijo["estado_cuenta"] = "RESTRINGIDO"
+        return hijos
 
 
 class ObtenerResumenHijo:
@@ -23,6 +38,8 @@ class ObtenerResumenHijo:
         if not vinculo:
             raise AccesoParentalNoAutorizado()
         permisos = {p.nombre_permiso: p.permitido for p in self.repository.listar_permisos(vinculo.id_control)}
+        if not permisos.get("CONSULTAR_PERFIL", False):
+            raise AccesoParentalNoAutorizado("El permiso de consultar perfil está desactivado")
         if not permisos.get("CONSULTAR_SALDO", False):
             raise AccesoParentalNoAutorizado("El permiso de consultar saldo está desactivado")
         resumen = self.repository.obtener_resumen_hijo(id_hijo)

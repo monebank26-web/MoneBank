@@ -36,6 +36,11 @@ class SqlMesadaParentalRepository:
             MesadaParentalModel.estado == "ACTIVA",
         ).first()
 
+    def obtener_por_control(self, id_control: int):
+        return self.db.query(MesadaParentalModel).filter(
+            MesadaParentalModel.id_control == id_control,
+        ).order_by(MesadaParentalModel.id_mesada.desc()).first()
+
     def crear(self, model):
         self.db.add(model)
         self.db.flush()
@@ -44,6 +49,18 @@ class SqlMesadaParentalRepository:
 
     def guardar(self):
         self.db.flush()
+
+    def cancelar_por_control(self, id_control: int):
+        filas = (
+            self.db.query(MesadaParentalModel)
+            .filter(
+                MesadaParentalModel.id_control == id_control,
+                MesadaParentalModel.estado.in_(["ACTIVA", "PAUSADA"]),
+            )
+            .update({"estado": "CANCELADA"}, synchronize_session=False)
+        )
+        self.db.flush()
+        return filas > 0
 
     def rollback(self):
         self.db.rollback()

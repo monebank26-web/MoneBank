@@ -42,6 +42,22 @@ const MainLayout = ({ children }) => {
     };
 
     cargarRelacionesParentales();
+
+    const actualizarRelaciones = () => {
+      cargarRelacionesParentales();
+    };
+
+    window.addEventListener(
+      'monebank:relaciones-actualizadas',
+      actualizarRelaciones
+    );
+
+    return () => {
+      window.removeEventListener(
+        'monebank:relaciones-actualizadas',
+        actualizarRelaciones
+      );
+    };
   }, [user, esAdmin]);
 
   const esHijoVinculado = relacionesParentales.some(
@@ -49,7 +65,13 @@ const MainLayout = ({ children }) => {
       Number(relacion.id_usuario_dependiente) === Number(user?.id)
   );
 
-  const puedeVerControlParental = !esAdmin && !esHijoVinculado;
+  const esPadreVinculado = relacionesParentales.some(
+    (relacion) =>
+      Number(relacion.id_usuario_parental) === Number(user?.id)
+  );
+
+  const puedeVerControlParental =
+    !esAdmin && !esHijoVinculado && esPadreVinculado;
 
   const handleLogout = () => {
     logout();

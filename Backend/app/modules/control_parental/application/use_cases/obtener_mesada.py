@@ -10,4 +10,4 @@ class ObtenerMesada:
         if not self.repository.permiso_activo(vinculo.id_control, "ASIGNAR_MESADA"):
             raise PermissionError("El permiso de asignar mesada está desactivado")
 
-        return self.repository.obtener_activa(vinculo.id_control)
+        return self.repository.obtener_por_control(vinculo.id_control)

@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, Query
 
-from app.core.security.auth import get_current_user
+from app.core.security.auth import get_current_user, require_tipo_usuario
+from app.core.security.roles import HIJO, PADRE
 
 from app.modules.control_parental.presentation.controller.control_parental_controller import (
     ControlParentalController,
@@ -36,7 +37,7 @@ router = APIRouter(
 )
 def solicitar_vinculacion(
     data: SolicitarVinculacionRequest,
-    current_user=Depends(get_current_user),
+    current_user=Depends(require_tipo_usuario(PADRE)),
     controller: ControlParentalController = Depends(get_control_parental_controller),
 ):
     """
@@ -51,7 +52,7 @@ def solicitar_vinculacion(
 )
 def confirmar_vinculacion(
     data: ConfirmarCodigoRequest,
-    current_user=Depends(get_current_user),
+    current_user=Depends(require_tipo_usuario(PADRE)),
     controller: ControlParentalController = Depends(get_control_parental_controller),
 ):
     """
@@ -82,7 +83,7 @@ def obtener_vinculaciones(
 )
 def solicitar_desvinculacion(
     data: SolicitarDesvinculacionRequest,
-    current_user=Depends(get_current_user),
+    current_user=Depends(require_tipo_usuario(HIJO)),
     controller: ControlParentalController = Depends(get_control_parental_controller),
 ):
     """
@@ -99,7 +100,7 @@ def solicitar_desvinculacion(
 )
 def confirmar_desvinculacion(
     data: ConfirmarCodigoRequest,
-    current_user=Depends(get_current_user),
+    current_user=Depends(require_tipo_usuario(HIJO)),
     controller: ControlParentalController = Depends(get_control_parental_controller),
 ):
     """
@@ -118,7 +119,7 @@ def confirmar_desvinculacion(
     response_model=list[HijoParentalResponse],
 )
 def listar_hijos(
-    current_user=Depends(get_current_user),
+    current_user=Depends(require_tipo_usuario(PADRE)),
     controller: ControlParentalController = Depends(get_control_parental_controller),
 ):
     return controller.listar_hijos(current_user)
@@ -130,7 +131,7 @@ def listar_hijos(
 )
 def obtener_resumen_hijo(
     id_hijo: int,
-    current_user=Depends(get_current_user),
+    current_user=Depends(require_tipo_usuario(PADRE)),
     controller: ControlParentalController = Depends(get_control_parental_controller),
 ):
     return controller.obtener_resumen_hijo(id_hijo, current_user)
@@ -147,7 +148,7 @@ def obtener_transacciones_hijo(
         ge=1,
         le=100,
     ),
-    current_user=Depends(get_current_user),
+    current_user=Depends(require_tipo_usuario(PADRE)),
     controller: ControlParentalController = Depends(get_control_parental_controller),
 ):
     return controller.obtener_transacciones_hijo(id_hijo, limite, current_user)
@@ -159,7 +160,7 @@ def obtener_transacciones_hijo(
 )
 def obtener_permisos_hijo(
     id_hijo: int,
-    current_user=Depends(get_current_user),
+    current_user=Depends(require_tipo_usuario(PADRE)),
     controller: ControlParentalController = Depends(get_control_parental_controller),
 ):
     return controller.obtener_permisos_hijo(id_hijo, current_user)
@@ -172,7 +173,7 @@ def obtener_permisos_hijo(
 def actualizar_permisos_hijo(
     id_hijo: int,
     data: PermisosUpdate,
-    current_user=Depends(get_current_user),
+    current_user=Depends(require_tipo_usuario(PADRE)),
     controller: ControlParentalController = Depends(get_control_parental_controller),
 ):
     return controller.actualizar_permisos_hijo(id_hijo, data, current_user)

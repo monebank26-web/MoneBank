@@ -484,3 +484,27 @@
   justify-content: center;
   text-decoration: none;
 }
+
+.registro-consentimiento {
+  display: grid;
+  gap: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md, 12px);
+  background: var(--color-surface-2);
+}
+
+.etiqueta-checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  color: var(--color-text-soft);
+  font-size: 12px;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.etiqueta-checkbox input {
+  margin-top: 2px;
+  accent-color: var(--color-accent);
+}

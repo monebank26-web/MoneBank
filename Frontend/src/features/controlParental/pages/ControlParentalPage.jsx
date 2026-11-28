@@ -146,11 +146,7 @@ const ControlParentalPage = () => {
               </p>
 
               <p>
-                Padre: {relacion.id_usuario_parental}
-              </p>
-
-              <p>
-                Hijo: {relacion.id_usuario_dependiente}
+                Hijo: {relacion.nombre_hijo || 'Hijo vinculado'}
               </p>
             </div>
           ))}

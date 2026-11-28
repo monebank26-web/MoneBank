@@ -5,7 +5,9 @@ from app.modules.usuario.infrastructure.model.usuario_model import UsuarioModel
 from app.modules.control_parental.infrastructure.model.control_parental_model import ControlParentalModel
 from app.modules.control_parental.infrastructure.model.solicitud_control_parental_model import SolicitudControlParentalModel
 from app.modules.control_parental.domain.entity.control_parental import ControlParental
-from app.modules.control_parental.domain.entity.solicitud_control_parental import SolicitudControlParental
+from app.modules.control_parental.domain.entity.solicitud_control_parental import (
+    SolicitudControlParental,
+)
 from app.modules.control_parental.domain.interface.control_parental_repository import ControlParentalRepository
 from app.modules.control_parental.infrastructure.model.control_parental_model import  PermisoParentalModel
 from app.modules.cuenta.infrastructure.model.cuenta_model import CuentaModel
@@ -135,9 +137,26 @@ class SqlControlParentalRepository:
             SolicitudControlParentalModel.tipo_operacion == operacion,
             SolicitudControlParentalModel.estado == "PENDIENTE",
             SolicitudControlParentalModel.usado.is_(False),
+            SolicitudControlParentalModel.intentos_fallidos < SolicitudControlParental.MAX_INTENTOS,
             SolicitudControlParentalModel.fecha_expiracion > datetime.now(timezone.utc),
         ).first()
         return self._to_solicitud(model) if model else None
+
+    def buscar_solicitud_pendiente_por_solicitante(self, id_usuario, operacion):
+        model = (
+            self.db.query(SolicitudControlParentalModel)
+            .filter(
+                SolicitudControlParentalModel.id_usuario_solicitante == id_usuario,
+                SolicitudControlParentalModel.tipo_operacion == operacion,
+                SolicitudControlParentalModel.estado == "PENDIENTE",
+                SolicitudControlParentalModel.usado.is_(False),
+                SolicitudControlParentalModel.intentos_fallidos < SolicitudControlParental.MAX_INTENTOS,
+            )
+            .order_by(desc(SolicitudControlParentalModel.fecha_expiracion))
+            .first()
+        )
+        return self._to_solicitud(model) if model else None
+
     def cancelar_solicitudes_pendientes(self, solicitante_id, destino_id, operacion):
         self.db.query(SolicitudControlParentalModel).filter(
             SolicitudControlParentalModel.id_usuario_solicitante == solicitante_id,
@@ -147,11 +166,34 @@ class SqlControlParentalRepository:
         ).update({"estado": "CANCELADA", "usado": True})
         self.db.flush()
     def listar_vinculaciones(self, usuario_id):
-        rows = self.db.query(ControlParentalModel).filter(
-            ((ControlParentalModel.id_usuario_parental == usuario_id) | (ControlParentalModel.id_usuario_dependiente == usuario_id)),
-            ControlParentalModel.estado == "ACTIVO",
-        ).all()
-        return [self._to_entity(row) for row in rows]
+        rows = (
+            self.db.query(ControlParentalModel, UsuarioModel)
+            .join(
+                UsuarioModel,
+                UsuarioModel.id_usuario == ControlParentalModel.id_usuario_dependiente,
+            )
+            .filter(
+                (
+                    (ControlParentalModel.id_usuario_parental == usuario_id)
+                    | (ControlParentalModel.id_usuario_dependiente == usuario_id)
+                ),
+                ControlParentalModel.estado == "ACTIVO",
+            )
+            .all()
+        )
+        return [
+            {
+                "id_control": control.id_control,
+                "id_usuario_parental": control.id_usuario_parental,
+                "id_usuario_dependiente": control.id_usuario_dependiente,
+                "nombre_hijo": " ".join(
+                    filter(None, [usuario.nombres, usuario.apellidos])
+                ) or "Hijo vinculado",
+                "permiso_monitoreo": control.permiso_monitoreo,
+                "estado": control.estado,
+            }
+            for control, usuario in rows
+        ]
     @staticmethod
     def _to_entity(model):
         return ControlParental(model.id_control, model.id_usuario_parental, model.id_usuario_dependiente, model.permiso_monitoreo, model.estado, model.fecha_inicio, model.fecha_fin)
@@ -178,6 +220,16 @@ class SqlControlParentalRepository:
             .filter(ControlParentalModel.id_usuario_parental == id_padre,
                     ControlParentalModel.id_usuario_dependiente == id_hijo,
                     ControlParentalModel.estado == "ACTIVO")
+            .first()
+        )
+
+    def obtener_vinculo_activo_por_dependiente(self, id_dependiente):
+        return (
+            self.db.query(ControlParentalModel)
+            .filter(
+                ControlParentalModel.id_usuario_dependiente == id_dependiente,
+                ControlParentalModel.estado == "ACTIVO",
+            )
             .first()
         )
 

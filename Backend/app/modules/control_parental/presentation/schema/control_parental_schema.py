@@ -13,6 +13,7 @@ class RelacionResponse(BaseModel):
     id_control: int
     id_usuario_parental: int
     id_usuario_dependiente: int
+    nombre_hijo: str | None = None
     permiso_monitoreo: bool
     estado: str
     model_config = ConfigDict(from_attributes=True)

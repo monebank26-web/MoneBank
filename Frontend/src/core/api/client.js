@@ -78,6 +78,20 @@ export const apiClient = {
     return res.json();
   },
 
+  patch: async (endpoint, body) => {
+    const token = localStorage.getItem('mb_token');
+    const res = await fetch(`${BASE_URL}${endpoint}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token && { Authorization: `Bearer ${token}` }),
+      },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) await lanzarErrorDeRespuesta(res);
+    return res.json();
+  },
+
   delete: async (endpoint) => {
     const token = localStorage.getItem('mb_token');
     const res = await fetch(`${BASE_URL}${endpoint}`, {

@@ -11,6 +11,9 @@ class ControlParentalRepository(ABC):
     def actualizar_vinculacion(self, vinculacion): ...
     @abstractmethod
     def buscar_solicitud_vigente(self, token_hash, operacion): ...
+
+    @abstractmethod
+    def buscar_solicitud_pendiente_por_solicitante(self, id_usuario, operacion): ...
     @abstractmethod
     def crear_solicitud(self, solicitud): ...
     @abstractmethod
@@ -25,6 +28,10 @@ class ControlParentalRepository(ABC):
 
     @abstractmethod
     def obtener_vinculo(self, id_padre, id_hijo):
+        raise NotImplementedError
+
+    @abstractmethod
+    def obtener_vinculo_activo_por_dependiente(self, id_dependiente):
         raise NotImplementedError
 
     @abstractmethod

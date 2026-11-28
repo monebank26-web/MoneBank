@@ -1,0 +1,69 @@
+from datetime import datetime, timedelta, timezone
+from unittest.mock import Mock
+
+import pytest
+
+from app.modules.control_parental.application.use_cases._servicios import hash_codigo
+from app.modules.control_parental.application.use_cases.confirmar_vinculacion import (
+    ConfirmarVinculacionUseCase,
+)
+from app.modules.control_parental.domain.entity.solicitud_control_parental import (
+    SolicitudControlParental,
+)
+from app.core.security.roles import HIJO, PADRE
+from app.shared.exceptions.control_parental_errors import (
+    CodigoInvalido,
+    VinculacionNoAutorizada,
+)
+
+
+def crear_solicitud():
+    return SolicitudControlParental(
+        id_solicitud=1,
+        id_usuario_solicitante=10,
+        id_usuario_destino=20,
+        tipo_operacion=SolicitudControlParental.OPERACION_VINCULAR,
+        token_hash=hash_codigo("123456"),
+        fecha_expiracion=datetime.now(timezone.utc) + timedelta(minutes=15),
+        correo_confirmacion="hijo@correo.com",
+        id_control=5,
+    )
+
+
+def crear_repository(solicitud=None):
+    repository = Mock()
+    repository.buscar_solicitud_vigente.return_value = solicitud
+    repository.buscar_solicitud_pendiente_por_solicitante.return_value = solicitud
+    repository.buscar_vinculacion_activa.return_value = None
+    repository.guardar_vinculacion.return_value = {"id_control": 5}
+    return repository
+
+
+def test_confirmar_vinculacion_valida_tipo_padre():
+    repository = crear_repository(crear_solicitud())
+
+    with pytest.raises(VinculacionNoAutorizada):
+        ConfirmarVinculacionUseCase(repository).execute(
+            10,
+            "123456",
+            HIJO,
+        )
+
+    repository.buscar_solicitud_vigente.assert_not_called()
+
+
+def test_confirmar_vinculacion_registra_intento_con_codigo_incorrecto():
+    solicitud = crear_solicitud()
+    repository = crear_repository(None)
+    repository.buscar_solicitud_pendiente_por_solicitante.return_value = solicitud
+
+    with pytest.raises(CodigoInvalido):
+        ConfirmarVinculacionUseCase(repository).execute(
+            10,
+            "000000",
+            PADRE,
+        )
+
+    assert solicitud.intentos_fallidos == 1
+    repository.actualizar_solicitud.assert_called_once_with(solicitud)
+    repository.guardar_vinculacion.assert_not_called()
