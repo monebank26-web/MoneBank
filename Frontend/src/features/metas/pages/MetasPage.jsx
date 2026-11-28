@@ -9,6 +9,7 @@ import ModalAbonarMeta from '../components/ModalAbonarMeta';
 import ModalProgramarAporte from '../components/ModalProgramarAporte';
 import ModalConsultarProgramacion from '../components/ModalConsultarProgramacion';
 import ModalModificarProgramacion from '../components/ModalModificarProgramacion';
+import { obtenerProximaProgramacion } from '../utils/programaciones';
 import './MetasPage.css';
 
 const MetasPage = () => {
@@ -22,6 +23,11 @@ const MetasPage = () => {
 
   const programacionesPorAhorro = useMemo(
     () => Object.fromEntries((programaciones || []).map((p) => [p.id_ahorro, p])),
+    [programaciones],
+  );
+
+  const proximaProgramacion = useMemo(
+    () => obtenerProximaProgramacion(programaciones),
     [programaciones],
   );
 
@@ -85,6 +91,8 @@ const MetasPage = () => {
           loading={loadingResumen}
           error={errorResumen}
           onReintentar={recargarResumen}
+          proximaProgramacion={proximaProgramacion}
+          cargandoProgramaciones={loading}
         />
       </div>
 
