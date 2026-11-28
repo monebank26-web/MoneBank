@@ -55,12 +55,6 @@ const MainLayout = ({ children }) => {
       icono: <Icon icon="mdi:shield-account-outline" />,
       visible: esAdmin,
     },
-    {
-      to: ROUTES.PERFIL,
-      label: 'Mi perfil',
-      icono: <Icon icon="mdi:account-cog-outline" />,
-      visible: true,
-    },
   ].filter((elemento) => elemento.visible);
   const submenuAnalitica = [
     { to: ROUTES.GRAFICAS, label: 'Gráficas' },
@@ -157,7 +151,9 @@ const MainLayout = ({ children }) => {
             }
             onClick={() => setMenuOpen(false)}
           >
-            <span className="icono-navegacion">⚙</span>
+            <span className="icono-navegacion">
+              <Icon icon="mdi:account-cog-outline" />
+            </span>
             <span className="etiqueta-navegacion">Mi perfil</span>
           </NavLink>
         </nav>
