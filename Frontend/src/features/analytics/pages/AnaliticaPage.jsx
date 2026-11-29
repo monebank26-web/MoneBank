@@ -3,6 +3,7 @@ import { useGraficas } from '../hooks/useGraficas';
 import { useReporte } from '../hooks/useReporte';
 import { analyticsService } from '../services/analyticsService';
 import { useTheme } from '../../../core/context/ThemeContext';
+import { fechaLocalHoy } from '../../../core/utils/fechaLocal';
 import { GraficaIngresosGastos } from '../components/GraficaIngresosGastos';
 import { GraficaCategoria } from '../components/GraficaCategoria';
 import { ReporteResumen } from '../components/ReporteResumen';
@@ -61,18 +62,22 @@ export const AnaliticaPage = () => {
   const { theme } = useTheme();
   const [vista, setVista] = useState('graficas'); // 'graficas' | 'reporte'
 
+  // Rango por defecto: del día 1 del mes actual hasta hoy
+  const hoy = fechaLocalHoy();
+  const inicioMes = `${hoy.slice(0, 7)}-01`;
+
   // Fechas que el usuario está escribiendo (borrador)
-  const [inicioBorrador, setInicioBorrador] = useState('');
-  const [finBorrador, setFinBorrador] = useState('');
+  const [inicioBorrador, setInicioBorrador] = useState(inicioMes);
+  const [finBorrador, setFinBorrador] = useState(hoy);
 
   // Fechas ya aplicadas (las que usa el reporte)
-  const [fechaInicio, setFechaInicio] = useState('');
-  const [fechaFin, setFechaFin] = useState('');
+  const [fechaInicio, setFechaInicio] = useState(inicioMes);
+  const [fechaFin, setFechaFin] = useState(hoy);
 
   const [errorRango, setErrorRango] = useState('');
 
   const graficas = useGraficas();
-  const reporte = useReporte('mensual', fechaInicio || undefined, fechaFin || undefined);
+  const reporte = useReporte('mensual', fechaInicio || inicioMes, fechaFin || hoy);
 
   const aplicarRango = () => {
     // Rango incompleto: solo una de las dos fechas
@@ -90,22 +95,22 @@ export const AnaliticaPage = () => {
     }
 
     setErrorRango('');
-    setFechaInicio(inicioBorrador);
-    setFechaFin(finBorrador);
+    setFechaInicio(inicioBorrador || inicioMes);
+    setFechaFin(finBorrador || hoy);
   };
 
   const limpiarFechas = () => {
-    setInicioBorrador('');
-    setFinBorrador('');
-    setFechaInicio('');
-    setFechaFin('');
+    setInicioBorrador(inicioMes);
+    setFinBorrador(hoy);
+    setFechaInicio(inicioMes);
+    setFechaFin(hoy);
     setErrorRango('');
   };
 
   const handleDescargarPDF = async () => {
     try {
       const blob = await analyticsService.descargarReportePDF(
-        'mensual', fechaInicio || undefined, fechaFin || undefined
+        'mensual', fechaInicio || inicioMes, fechaFin || hoy
       );
       const url = window.URL.createObjectURL(blob);
       const link = document.createElement('a');
