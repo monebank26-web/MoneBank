@@ -151,24 +151,28 @@ export const AnaliticaPage = () => {
           </div>
           {vista === 'reporte' && (
             <div className="an-range">
-              <input
-                type="date"
-                value={inicioBorrador}
-                onChange={(e) => setInicioBorrador(e.target.value)}
-                aria-label="Fecha inicio"
-                aria-invalid={!!errorRango}
-              />
-              <span>–</span>
-              <input
-                type="date"
-                value={finBorrador}
-                onChange={(e) => setFinBorrador(e.target.value)}
-                aria-label="Fecha fin"
-                aria-invalid={!!errorRango}
-              />
-              <button className="an-btn" onClick={aplicarRango}>Aplicar</button>
-              <button className="an-btn an-btn--ghost" onClick={limpiarFechas}>Limpiar</button>
-              <button className="an-btn" onClick={handleDescargarPDF}>Descargar PDF</button>
+              <div className="an-range__fechas">
+                <input
+                  type="date"
+                  value={inicioBorrador}
+                  onChange={(e) => setInicioBorrador(e.target.value)}
+                  aria-label="Fecha inicio"
+                  aria-invalid={!!errorRango}
+                />
+                <span className="an-range__conector" aria-hidden="true">–</span>
+                <input
+                  type="date"
+                  value={finBorrador}
+                  onChange={(e) => setFinBorrador(e.target.value)}
+                  aria-label="Fecha fin"
+                  aria-invalid={!!errorRango}
+                />
+              </div>
+              <div className="an-range__acciones">
+                <button className="an-btn" onClick={aplicarRango}>Aplicar</button>
+                <button className="an-btn an-btn--ghost" onClick={limpiarFechas}>Limpiar</button>
+                <button className="an-btn" onClick={handleDescargarPDF}>Descargar PDF</button>
+              </div>
             </div>
           )}
         </div>
