@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ROUTES } from '../../../core/constants';
 import CampoContrasena from '../../../shared/components/CampoContrasena';
+import PanelMarcaAutenticacion from '../components/PanelMarcaAutenticacion';
 import { useEnfriamientoCodigo } from '../hooks/useEnfriamientoCodigo';
 import { authService } from '../services/authService';
 import {
@@ -122,11 +123,7 @@ const RecuperarPasswordPage = () => {
 
   return (
     <div className="contenedor-autenticacion">
-      <video id="video-fondo-pantalla" autoPlay muted loop>
-        <source src="/video.mp4" type="video/mp4" />
-      </video>
-
-      <div className="capa-oscura-video" />
+      <PanelMarcaAutenticacion />
 
       <div className="tarjeta-autenticacion">
         <div className="marca-autenticacion">
