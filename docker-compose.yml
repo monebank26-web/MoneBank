@@ -1,14 +1,14 @@
 services:
   db:
     build:
-      context: ./backend/scripts
+      context: ./Backend/scripts
 
     container_name: monebank-db
 
     restart: always
 
     env_file:
-      - ./backend/.env
+      - ./Backend/.env
 
     environment:
       TZ: America/Bogota
@@ -28,14 +28,14 @@ services:
 
   backend:
     build:
-      context: ./backend
+      context: ./Backend
 
     container_name: monebank-backend
 
     restart: always
 
     env_file:
-      - ./backend/.env
+      - ./Backend/.env
 
     environment:
       DB_HOST: db
@@ -50,18 +50,18 @@ services:
       - "8000:8000"
 
     volumes:
-      - ./backend:/app
+      - ./Backend:/app
 
   scheduler:
     build:
-      context: ./backend
+      context: ./Backend
 
     container_name: monebank-scheduler
 
     restart: always
 
     env_file:
-      - ./backend/.env
+      - ./Backend/.env
 
     environment:
       DB_HOST: db
@@ -75,11 +75,11 @@ services:
     command: ["python", "-m", "app.run_scheduler"]
 
     volumes:
-      - ./backend:/app
+      - ./Backend:/app
 
   frontend:
     build:
-      context: ./frontend
+      context: ./Frontend
 
     container_name: monebank-frontend
 
@@ -94,7 +94,7 @@ services:
       - "3000:3000"
 
     volumes:
-      - ./frontend:/app
+      - ./Frontend:/app
       - /app/node_modules
 
 volumes:

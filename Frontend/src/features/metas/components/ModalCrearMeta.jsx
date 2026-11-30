@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Modal from '../../../shared/components/Modal';
 import { metasService } from '../services/metasService';
 import { fechaLocalHoy } from '../../../core/utils/fechaLocal';
+import { MONTO_MAXIMO_COP, validarMonto } from '../../../core/utils/validarMonto';
 
 const hoyLocal = () => {
   const d = new Date();
@@ -30,12 +31,12 @@ const ModalCrearMeta = ({ open, onClose, onCrear }) => {
   const handleSubmit = async () => {
     if (!form.nombre.trim()) { setError('El nombre de la meta es obligatorio.'); return; }
     if (form.nombre.trim().length > 100) { setError('El nombre no puede superar 100 caracteres.'); return; }
-    const objetivo = parseFloat(form.monto_objetivo);
-    if (!objetivo || objetivo <= 0) { setError('El monto objetivo debe ser mayor a 0.'); return; }
-    if (form.saldo_inicial !== '' && parseFloat(form.saldo_inicial) < 0) {
-      setError('El saldo inicial no puede ser negativo.');
-      return;
-    }
+    const objetivo = validarMonto(form.monto_objetivo);
+    if (!objetivo.valido) { setError(objetivo.mensaje); return; }
+    const inicial = form.saldo_inicial === ''
+      ? { valido: true, monto: undefined, mensaje: '' }
+      : validarMonto(form.saldo_inicial, { permitirCero: true });
+    if (!inicial.valido) { setError(inicial.mensaje); return; }
     if (!form.fecha_objetivo) { setError('La fecha objetivo es obligatoria.'); return; }
     const hoy = hoyLocal();
     if (form.fecha_objetivo < hoy) { setError('La fecha objetivo no puede ser en el pasado.'); return; }
@@ -46,8 +47,8 @@ const ModalCrearMeta = ({ open, onClose, onCrear }) => {
     try {
       await onCrear({
         nombre: form.nombre.trim(),
-        monto_objetivo: objetivo,
-        saldo_inicial: form.saldo_inicial === '' ? undefined : parseFloat(form.saldo_inicial),
+        monto_objetivo: objetivo.monto,
+        saldo_inicial: inicial.monto,
         fecha_objetivo: form.fecha_objetivo,
         id_categoria: parseInt(form.id_categoria, 10),
       });
@@ -79,8 +80,7 @@ const ModalCrearMeta = ({ open, onClose, onCrear }) => {
             className="campo-entrada"
             type="number"
             placeholder="Ej: 500000"
-            min="1"
-            step="1000"
+            min="0.01" max={MONTO_MAXIMO_COP} step="0.01" inputMode="decimal"
             value={form.monto_objetivo}
             onChange={(e) => setForm({ ...form, monto_objetivo: e.target.value })}
           />
@@ -91,8 +91,7 @@ const ModalCrearMeta = ({ open, onClose, onCrear }) => {
             className="campo-entrada"
             type="number"
             placeholder="0"
-            min="0"
-            step="1000"
+            min="0" max={MONTO_MAXIMO_COP} step="0.01" inputMode="decimal"
             value={form.saldo_inicial}
             onChange={(e) => setForm({ ...form, saldo_inicial: e.target.value })}
           />
@@ -121,7 +120,7 @@ const ModalCrearMeta = ({ open, onClose, onCrear }) => {
             ))}
           </select>
         </div>
-        {error && <p className="error-formulario">{error}</p>}
+        {error && <p className="error-formulario" role="alert">{error}</p>}
         <button className="boton-principal" onClick={handleSubmit} disabled={loading}>
           {loading ? 'Creando...' : 'Crear meta'}
         </button>

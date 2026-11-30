@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import Modal from '../../../shared/components/Modal';
 import { formatMoney, formatFechaConHora } from '../../../core/utils/format';
 import { transaccionesService } from '../services/transaccionesService';
+import { MONTO_MAXIMO_COP, validarMonto } from '../../../core/utils/validarMonto';
 import './DetalleTransaccionModal.css';
 
 const TIPOS_EDITABLES = ['GASTO', 'INGRESO'];
@@ -47,9 +48,9 @@ const DetalleTransaccionModal = ({ open, transaccionId, onClose, categorias = []
   };
 
   const handleGuardar = async () => {
-    const monto = parseFloat(form.monto);
-    if (!monto || monto <= 0) {
-      setErrorFormulario('Ingresa un monto válido.');
+    const { valido, monto, mensaje } = validarMonto(form.monto);
+    if (!valido) {
+      setErrorFormulario(mensaje);
       return;
     }
     if (!form.id_categoria) {
@@ -100,8 +101,7 @@ const DetalleTransaccionModal = ({ open, transaccionId, onClose, categorias = []
                 <input
                   className="detalle-transaccion__input"
                   type="number"
-                  min="0"
-                  step="0.01"
+                  min="0.01" max={MONTO_MAXIMO_COP} step="0.01" inputMode="decimal"
                   value={form.monto}
                   onChange={(e) => setForm({ ...form, monto: e.target.value })}
                   disabled={guardando}
@@ -138,7 +138,7 @@ const DetalleTransaccionModal = ({ open, transaccionId, onClose, categorias = []
               </label>
 
               {errorFormulario && (
-                <p className="detalle-mensaje detalle-mensaje--error">{errorFormulario}</p>
+                <p className="detalle-mensaje detalle-mensaje--error" role="alert">{errorFormulario}</p>
               )}
 
               <div className="detalle-transaccion__acciones">

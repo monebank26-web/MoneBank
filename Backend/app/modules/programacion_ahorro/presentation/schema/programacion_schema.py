@@ -21,7 +21,7 @@ Estado = Literal[
 ]
 class ProgramacionCreate(BaseModel):
     id_ahorro: int
-    monto_periodico: Decimal = Field(..., gt=0)
+    monto_periodico: Decimal = Field(..., gt=0, max_digits=12, decimal_places=2)
     fecha_cobro: date
     frecuencia: Frecuencia
     fecha_fin: Optional[date] = None
@@ -40,7 +40,7 @@ class CambiarEstadoRequest(BaseModel):
 
 
 class ModificarProgramacionRequest(BaseModel):
-    monto_periodico: Decimal = Field(..., gt=0)
+    monto_periodico: Decimal = Field(..., gt=0, max_digits=12, decimal_places=2)
     frecuencia: Frecuencia
 
 

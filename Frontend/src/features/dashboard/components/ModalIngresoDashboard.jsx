@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import Modal from '../../../shared/components/Modal';
 import { transaccionesService } from '../../transacciones/services/transaccionesService';
+import { MONTO_MAXIMO_COP, validarMonto } from '../../../core/utils/validarMonto';
 import '../../../shared/styles/transacciones-modal.css';
 import './ModalTransaccion.css';
 
@@ -33,14 +34,14 @@ const ModalIngresoDashboard = ({ open, onClose, saldoCuenta }) => {
   }, [open]);
 
   const handleIngreso = async () => {
-    const m = parseFloat(montoIngreso);
-    if (!m || m <= 0) { setErrorIngreso('Ingresa un monto válido.'); return; }
+    const { valido, monto, mensaje } = validarMonto(montoIngreso);
+    if (!valido) { setErrorIngreso(mensaje); return; }
     if (!idCategoriaIngreso) { setErrorIngreso('Selecciona una categoría.'); return; }
     if (!cuentaId) { setErrorIngreso('No se encontró tu cuenta.'); return; }
     setGuardando(true);
     try {
       await transaccionesService.registrarIngreso({
-        monto: m,
+        monto,
         descripcion: descripcionIngreso.trim() || null,
         id_cuenta: cuentaId,
         id_categoria: parseInt(idCategoriaIngreso, 10),
@@ -76,7 +77,8 @@ const ModalIngresoDashboard = ({ open, onClose, saldoCuenta }) => {
         <div className="grupo-campo">
           <label className="etiqueta-campo">Monto (COP)</label>
           <input className="campo-entrada" type="number" placeholder="Ej: 50000"
-            min="1" step="1" value={montoIngreso}
+            min="0.01" max={MONTO_MAXIMO_COP} step="0.01" inputMode="decimal"
+            value={montoIngreso}
             onChange={(e) => setMontoIngreso(e.target.value)} />
         </div>
         <div className="grupo-campo">
@@ -106,7 +108,7 @@ const ModalIngresoDashboard = ({ open, onClose, saldoCuenta }) => {
             maxLength={255} value={descripcionIngreso}
             onChange={(e) => setDescripcionIngreso(e.target.value)} />
         </div>
-        {errorIngreso && <p className="error-formulario">{errorIngreso}</p>}
+        {errorIngreso && <p className="error-formulario" role="alert">{errorIngreso}</p>}
         <button
           className="boton-principal"
           onClick={handleIngreso}

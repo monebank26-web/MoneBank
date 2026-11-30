@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { mesadaService } from '../services/mesadaService';
+import { MONTO_MAXIMO_COP, validarMonto } from '../../../core/utils/validarMonto';
 import './MesadaPanel.css';
 
 const MesadaPanel = ({ idHijo }) => {
@@ -27,10 +28,12 @@ const MesadaPanel = ({ idHijo }) => {
     event.preventDefault();
     setError('');
     setMensaje('');
+    const resultado = validarMonto(monto);
+    if (!resultado.valido) { setError(resultado.mensaje); return; }
     setGuardando(true);
     try {
       const data = await mesadaService.crear(idHijo, {
-        monto: Number(monto), frecuencia, fecha_inicio: fechaInicio, fecha_fin: fechaFin || null,
+        monto: resultado.monto, frecuencia, fecha_inicio: fechaInicio, fecha_fin: fechaFin || null,
       });
       setMesada(data);
       setMensaje('La mesada quedó configurada.');
@@ -61,10 +64,13 @@ const MesadaPanel = ({ idHijo }) => {
 
   const actualizar = async (event) => {
     event.preventDefault();
-    setError(''); setMensaje(''); setGuardando(true);
+    setError(''); setMensaje('');
+    const resultado = validarMonto(monto);
+    if (!resultado.valido) { setError(resultado.mensaje); return; }
+    setGuardando(true);
     try {
       const data = await mesadaService.actualizar(idHijo, {
-        monto: Number(monto), frecuencia, fecha_inicio: fechaInicio, fecha_fin: fechaFin || null,
+        monto: resultado.monto, frecuencia, fecha_inicio: fechaInicio, fecha_fin: fechaFin || null,
       });
       setMesada(data);
       setEditando(false);
@@ -105,7 +111,7 @@ const MesadaPanel = ({ idHijo }) => {
   return (
     <section className="mesada-panel">
       <div className="mesada-panel__title"><div><h3>Mesada</h3><p>Configura y ejecuta la mesada de forma controlada.</p></div></div>
-      {error && <p className="mesada-panel__error">{error}</p>}
+      {error && <p className="mesada-panel__error" role="alert">{error}</p>}
       {mensaje && <p className="mesada-panel__ok">{mensaje}</p>}
       {!mostrarFormulario ? (
         <div className="mesada-panel__current">
@@ -137,7 +143,7 @@ const MesadaPanel = ({ idHijo }) => {
         </div>
       ) : (
         <form className="mesada-form" onSubmit={editando ? actualizar : guardar}>
-          <label>Monto<input type="number" min="1" step="0.01" value={monto} onChange={(e) => setMonto(e.target.value)} required /></label>
+          <label>Monto<input type="number" min="0.01" max={MONTO_MAXIMO_COP} step="0.01" inputMode="decimal" value={monto} onChange={(e) => setMonto(e.target.value)} required /></label>
           <label>Frecuencia<select value={frecuencia} onChange={(e) => setFrecuencia(e.target.value)}><option value="DIARIA">Diaria</option><option value="SEMANAL">Semanal</option><option value="QUINCENAL">Quincenal</option><option value="MENSUAL">Mensual</option></select></label>
           <label>Fecha de inicio<input type="date" value={fechaInicio} onChange={(e) => setFechaInicio(e.target.value)} required /></label>
           <label>Fecha final (opcional)<input type="date" value={fechaFin} onChange={(e) => setFechaFin(e.target.value)} /></label>

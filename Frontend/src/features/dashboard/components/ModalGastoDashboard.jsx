@@ -3,6 +3,7 @@ import Modal from '../../../shared/components/Modal';
 import { formatMoney, aNumero } from '../../../core/utils/format';
 import CardTransaccionIA from './CardTransaccionIA';
 import IconoIA from '../../../shared/components/IconoIA';
+import { MONTO_MAXIMO_COP } from '../../../core/utils/validarMonto';
 import '../../../shared/styles/transacciones-modal.css';
 import './ModalTransaccion.css';
 
@@ -40,7 +41,8 @@ const ModalGastoDashboard = ({
         <div className="grupo-campo">
           <label className="etiqueta-campo">Monto (COP)</label>
           <input className="campo-entrada" type="number" placeholder="Ej: 50000"
-            min="1" step="1" value={montoGasto}
+            min="0.01" max={MONTO_MAXIMO_COP} step="0.01" inputMode="decimal"
+            value={montoGasto}
             onChange={(e) => setMontoGasto(e.target.value)} />
         </div>
         <div className="grupo-campo">
@@ -124,7 +126,7 @@ const ModalGastoDashboard = ({
             </div>
           </div>
         )}
-        {errorGasto && <p className="error-formulario">{errorGasto}</p>}
+        {errorGasto && <p className="error-formulario" role="alert">{errorGasto}</p>}
         {mostrandoConsejo && (
           <div className="formulario-gasto__consejo">
             <TituloConsejoIA />

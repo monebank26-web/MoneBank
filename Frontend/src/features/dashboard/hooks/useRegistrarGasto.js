@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { transaccionesService } from '../../transacciones/services/transaccionesService';
 import { calcularPreviewGasto } from '../helpers/calculoGasto';
+import { validarMonto } from '../../../core/utils/validarMonto';
 import { useConsejoIA } from './useConsejoIA';
 
 export const useRegistrarGasto = ({ open, onClose, saldoCuenta, limites }) => {
@@ -41,14 +42,14 @@ export const useRegistrarGasto = ({ open, onClose, saldoCuenta, limites }) => {
   } = calcularPreviewGasto({ montoGasto, saldoCuenta, idCategoriaGasto, categoriasGasto, limites });
 
   const handleGasto = async () => {
-    const m = parseFloat(montoGasto);
-    if (!m || m <= 0) { setErrorGasto('Ingresa un monto válido.'); return; }
+    const { valido, monto, mensaje } = validarMonto(montoGasto);
+    if (!valido) { setErrorGasto(mensaje); return; }
     if (!idCategoriaGasto) { setErrorGasto('Selecciona una categoría.'); return; }
     if (!cuentaId) { setErrorGasto('No se encontró tu cuenta.'); return; }
     setGuardando(true);
     try {
       await transaccionesService.registrarGasto({
-        monto: m,
+        monto,
         descripcion: descripcionGasto.trim() || null,
         id_cuenta: cuentaId,
         id_categoria: parseInt(idCategoriaGasto, 10),
@@ -88,7 +89,7 @@ export const useRegistrarGasto = ({ open, onClose, saldoCuenta, limites }) => {
     limiteAsociado, usoActualLimite, usoProyectadoLimite, baseLimite, claseImpactoLimite,
     nivelVeredicto, mensajeVeredicto,
     consejoIA, generadoConIa, cargandoConsejo, mostrandoConsejo,
-    puedeVerConsejo: hayMonto && !!idCategoriaGasto && !superaSaldo,
+    puedeVerConsejo: hayMonto && !!idCategoriaGasto && !superaSaldo && validarMonto(montoGasto).valido,
     handleVerConsejo, handleCerrarConsejo, handleGasto, handleClose,
   };
 };
