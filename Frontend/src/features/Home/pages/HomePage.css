@@ -507,18 +507,31 @@
 }
 
 .carrusel-servicios {
-  display: flex;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  grid-template-areas:
+    "anterior pista siguiente"
+    "puntos puntos puntos";
   align-items: center;
   flex-wrap: wrap;
   gap: 16px;
-  max-width: 720px;
-  margin: 48px auto 0;
+  width: 100%;
+  max-width: 640px;
+  margin: 40px auto 0;
+}
+
+.flecha-carrusel--izquierda {
+  grid-area: anterior;
 }
 
 .pista-carrusel {
+  grid-area: pista;
   overflow: hidden;
-  flex: 1;
-  min-width: 0;
+  width: 100%;
+}
+
+.flecha-carrusel--derecha {
+  grid-area: siguiente;
 }
 
 .lienzo-carrusel {
@@ -603,12 +616,11 @@
 }
 
 .puntos-carrusel {
-  order: 3;
-  flex-basis: 100%;
+  grid-area: puntos;
   display: flex;
   justify-content: center;
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 4px;
 }
 
 .punto-carrusel {

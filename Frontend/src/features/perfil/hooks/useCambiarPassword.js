@@ -1,22 +1,27 @@
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 import { authService } from '../../auth/services/authService';
 
-const validarContrasenaNueva = (password) => {
-  if (password.length < 8) {
+const validarContrasenaNueva = (contrasena) => {
+  if (contrasena.length < 8) {
     return 'La nueva contraseña debe tener al menos 8 caracteres.';
   }
-  if (!/[A-Z]/.test(password)) {
-    return 'La nueva contraseña debe contener al menos una letra mayúscula.';
+
+  if (!/[A-Z]/.test(contrasena)) {
+    return 'La nueva contraseña debe contener al menos una mayúscula.';
   }
-  if (!/[a-z]/.test(password)) {
-    return 'La nueva contraseña debe contener al menos una letra minúscula.';
+
+  if (!/[a-z]/.test(contrasena)) {
+    return 'La nueva contraseña debe contener al menos una minúscula.';
   }
-  if (!/\d/.test(password)) {
+
+  if (!/\d/.test(contrasena)) {
     return 'La nueva contraseña debe contener al menos un número.';
   }
-  if (!/[!@#$%^&*(),.?":{}|<>_\-]/.test(password)) {
+
+  if (!/[^A-Za-z0-9]/.test(contrasena)) {
     return 'La nueva contraseña debe contener al menos un carácter especial.';
   }
+
   return '';
 };
 
@@ -54,9 +59,10 @@ export const useCambiarPassword = () => {
       return;
     }
 
-    const errorContrasena = validarContrasenaNueva(formPassword.nueva);
-    if (errorContrasena) {
-      setErrorPassword(errorContrasena);
+    const mensajeValidacion = validarContrasenaNueva(formPassword.nueva);
+
+    if (mensajeValidacion) {
+      setErrorPassword(mensajeValidacion);
       return;
     }
 
@@ -66,14 +72,21 @@ export const useCambiarPassword = () => {
     }
 
     setCargandoPassword(true);
+
     try {
-      await authService.cambiarPassword(formPassword.actual, formPassword.nueva);
+      await authService.cambiarPassword(
+        formPassword.actual,
+        formPassword.nueva
+      );
+
       setExitoPassword('Contraseña actualizada correctamente.');
       temporizadorCierre.current = setTimeout(() => {
         handleCerrarModalPassword();
       }, 1200);
     } catch (err) {
-      setErrorPassword(err.message);
+      setErrorPassword(
+        err?.message || 'No se pudo actualizar la contraseña.'
+      );
     } finally {
       setCargandoPassword(false);
     }
