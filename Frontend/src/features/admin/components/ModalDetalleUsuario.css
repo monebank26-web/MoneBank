@@ -213,7 +213,7 @@
 
 .admin-detalle__valor--correo {
   font-family: 'Courier New', monospace;
-  font-size: 12px;
+  font-size: 11.5px;
 }
 
 .admin-detalle__valor--bloqueado {
@@ -426,61 +426,6 @@
   font-size: 16px;
 }
 
-[data-theme="light"] .caja-modal.caja-modal--admin-detalle {
-  background: #fffdf8;
-  border-color: #e2d6b8;
-}
-
-[data-theme="light"] .caja-modal--admin-detalle .encabezado-modal {
-  border-bottom-color: var(--admin-linea);
-}
-
-[data-theme="light"] .admin-detalle .admin-etiqueta-rol--administrador {
-  background: #f2ead9;
-}
-
-[data-theme="light"] .admin-detalle .admin-estado--bloqueado {
-  background: rgba(217, 45, 45, 0.12);
-}
-
-[data-theme="light"] .admin-detalle__avatar {
-  background: rgba(169, 130, 47, 0.12);
-}
-
-[data-theme="light"] .admin-detalle__avatar-badge {
-  background: #ffffff;
-  box-shadow: 0 0 0 2px #fffdf8;
-}
-
-[data-theme="light"] .admin-detalle__valor {
-  color: #1d1809;
-}
-
-[data-theme="light"] .admin-detalle__bloqueo-icono {
-  color: #be123c;
-}
-
-[data-theme="light"] .admin-detalle__bloqueo-motivo-texto {
-  color: #5c2730;
-}
-
-[data-theme="light"] .admin-detalle__bloqueo-fecha {
-  color: #9a6470;
-}
-
-[data-theme="light"] .admin-detalle__bloqueo-fecha svg {
-  color: #9a6470;
-}
-
-[data-theme="light"] .admin-detalle__boton--principal {
-  color: #1d1809;
-}
-
-[data-theme="light"] .admin-detalle__boton--secundario {
-  border-color: #d9cdb5;
-  color: #5c4f30;
-}
-
 @media (max-width: 560px) {
 
   .admin-detalle__campo {
@@ -497,4 +442,94 @@
     grid-template-columns: 1fr;
   }
 
+}
+[data-theme="light"] .caja-modal.caja-modal--admin-detalle {
+  background: var(--admin-superficie);
+  border-color: var(--admin-borde);
+}
+
+[data-theme="light"] .caja-modal--admin-detalle .encabezado-modal {
+  border-bottom-color: var(--admin-linea);
+}
+
+[data-theme="light"] .caja-modal--admin-detalle .titulo-modal {
+  color: var(--admin-texto);
+}
+
+[data-theme="light"] .caja-modal--admin-detalle .titulo-modal::before {
+  background: var(--admin-dorado);
+  box-shadow: none;
+}
+
+[data-theme="light"] .admin-detalle__avatar {
+  background: var(--admin-inactivo-suave);
+  border-color: var(--admin-escudo-borde);
+  color: var(--admin-dorado);
+}
+
+[data-theme="light"] .admin-detalle__avatar-badge {
+  background: var(--admin-motivo);
+  border-color: var(--admin-rojo);
+  color: var(--admin-rojo);
+  box-shadow: 0 0 0 2px var(--admin-superficie);
+}
+
+[data-theme="light"] .admin-detalle .admin-etiqueta-rol--administrador {
+  background: var(--admin-dorado-suave);
+  border-color: var(--admin-dorado-borde);
+  color: var(--admin-dorado);
+}
+
+[data-theme="light"] .admin-detalle .admin-etiqueta-rol--normal {
+  background: var(--admin-superficie-hover);
+  border: 1px solid var(--admin-borde-fuerte);
+  color: var(--admin-texto-badge);
+}
+
+[data-theme="light"] .admin-detalle .admin-estado--bloqueado {
+  background: var(--admin-kpi-bloqueados-suave);
+  border-color: var(--admin-bloqueado-borde);
+  color: var(--admin-rojo-claro);
+}
+
+[data-theme="light"] .admin-detalle__campos {
+  background: var(--admin-ficha);
+  border-color: var(--admin-linea);
+}
+
+[data-theme="light"] .admin-detalle__valor {
+  color: var(--admin-texto-ficha);
+}
+
+[data-theme="light"] .admin-detalle__bloqueo {
+  background: var(--admin-alerta);
+  border-color: var(--admin-alerta-borde);
+  border-left-color: var(--admin-alerta-borde-izq);
+}
+
+[data-theme="light"] .admin-detalle__bloqueo-icono {
+  background: var(--admin-kpi-bloqueados-suave);
+  color: var(--admin-bloqueado);
+}
+
+[data-theme="light"] .admin-detalle__bloqueo-motivo-texto {
+  background: var(--admin-motivo);
+  border: 1px solid var(--admin-motivo-borde);
+  color: var(--admin-rojo-claro);
+}
+
+[data-theme="light"] .admin-detalle__bloqueo-fecha,
+[data-theme="light"] .admin-detalle__bloqueo-fecha svg {
+  color: var(--admin-apagado);
+}
+
+[data-theme="light"] .admin-detalle .admin-estado--inactivo {
+  background: var(--admin-superficie-hover);
+  border: 1px solid var(--admin-borde-fuerte);
+  color: var(--admin-texto-badge);
+}
+
+.admin-detalle__acciones-secundarias > button:only-child {
+  grid-column: 1 / -1;
+  width: 100%;
 }

@@ -448,3 +448,19 @@
   }
 
 }
+[data-theme="light"] .admin-pagina .admin-fila {
+  background: var(--admin-superficie);
+  border-color: var(--admin-borde);
+}
+
+[data-theme="light"] .admin-pagina .admin-fila--bloqueado,
+[data-theme="light"] .admin-pagina .admin-fila--bloqueado:hover {
+  background: linear-gradient(90deg, var(--admin-bloqueado-suave), var(--admin-superficie) 38%);
+  border-color: var(--admin-bloqueado-borde);
+}
+
+[data-theme="light"] .admin-pagina .admin-fila__menu {
+  background: var(--admin-menu);
+  border-color: var(--admin-menu-borde);
+  box-shadow: var(--admin-sombra-menu), inset 0 1px 0 var(--admin-menu-brillo);
+}

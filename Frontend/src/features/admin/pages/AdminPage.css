@@ -372,3 +372,25 @@
   }
 
 }
+[data-theme="light"] .admin-encabezado {
+  background: var(--admin-superficie);
+  border-color: var(--admin-borde);
+}
+
+[data-theme="light"] .admin-encabezado__icono {
+  background: var(--degradado-dorado);
+  border: 1px solid var(--admin-escudo-borde);
+  box-shadow: none;
+}
+
+[data-theme="light"] .admin-total {
+  background: var(--admin-superficie-hover);
+  border-color: var(--admin-borde);
+  color: var(--admin-texto-badge);
+}
+
+[data-theme="light"] .admin-sin-resultados {
+  background: var(--admin-superficie);
+  border-color: var(--admin-borde);
+  color: var(--admin-apagado);
+}

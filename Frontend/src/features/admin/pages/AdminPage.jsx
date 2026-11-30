@@ -44,7 +44,7 @@ const PiePaginacion = ({ pagina, totalPaginas, total, cantidad, onChange }) => {
   return (
     <div className="admin-pie">
       <p className="admin-pie__info">
-        Mostrando <strong>{cantidad}</strong> de <strong>{total}</strong> cuentas institucionales
+        Mostrando <strong>{cantidad}</strong> de <strong>{total}</strong> cuentas
       </p>
 
       <div className="admin-pie__controles">

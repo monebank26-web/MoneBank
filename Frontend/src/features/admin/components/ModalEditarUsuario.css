@@ -173,26 +173,43 @@
 }
 
 [data-theme="light"] .caja-modal.caja-modal--admin-editar {
-  background: #fffdf8;
-  border-color: #e2d6b8;
-  color: #1d1809;
+  background: var(--admin-superficie);
+  border-color: var(--admin-borde);
+  color: var(--admin-modal-accion-texto);
 }
 
-[data-theme="light"] .caja-modal--admin-editar .titulo-modal {
-  color: #1d1809;
-}
-
+[data-theme="light"] .caja-modal--admin-editar .titulo-modal,
 [data-theme="light"] .caja-modal--admin-editar .admin-editar__titulo {
-  color: #1d1809;
+  color: var(--admin-texto);
+}
+
+[data-theme="light"] .admin-editar__icono {
+  background: var(--admin-escudo-fondo);
+  border-color: var(--admin-escudo-borde);
+  color: var(--admin-dorado);
 }
 
 [data-theme="light"] .caja-modal--admin-editar .campo-entrada {
-  background: #f7f1e6;
-  border-color: #e2d6b8;
-  color: #1d1809;
+  background: var(--admin-superficie);
+  border-color: var(--admin-input-borde);
+  color: var(--admin-texto);
 }
 
 [data-theme="light"] .caja-modal--admin-editar .campo-entrada:focus {
-  background: #f7f1e6;
-  border-color: rgba(169, 130, 47, 0.5);
+  border-color: var(--admin-dorado-borde);
+}
+
+[data-theme="light"] .caja-modal--admin-editar .etiqueta-campo,
+[data-theme="light"] .admin-editar__prefijo {
+  color: var(--admin-apagado);
+}
+
+[data-theme="light"] .admin-editar__aviso {
+  background: var(--admin-banner-fondo);
+  border-color: var(--admin-borde);
+  color: var(--admin-banner-texto);
+}
+
+[data-theme="light"] .admin-editar__aviso svg {
+  color: var(--admin-dorado);
 }

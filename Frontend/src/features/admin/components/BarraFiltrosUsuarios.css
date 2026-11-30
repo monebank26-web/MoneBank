@@ -176,3 +176,23 @@
   background: var(--admin-dorado-suave);
   color: var(--admin-dorado);
 }
+[data-theme="light"] .admin-pagina .admin-grupo-botones {
+  background: var(--admin-superficie-hover);
+}
+
+[data-theme="light"] .admin-pagina .admin-grupo-botones__item--activo {
+  background: var(--admin-superficie);
+  color: var(--admin-texto);
+}
+
+[data-theme="light"] .admin-pagina .admin-filtros__limpiar {
+  background: var(--admin-superficie);
+  border-color: var(--admin-borde);
+  color: var(--admin-texto-badge);
+}
+
+[data-theme="light"] .admin-pagina .admin-filtros__limpiar:hover {
+  background: var(--admin-superficie-hover);
+  border-color: var(--admin-borde-fuerte);
+  color: var(--admin-texto);
+}

@@ -123,38 +123,26 @@
 }
 
 [data-theme="light"] .caja-modal.caja-modal--admin-desactivar {
-  background: #fffdf8;
-  border-color: #e2d6b8;
-  color: #1d1809;
+  background: var(--admin-superficie);
+  border-color: var(--admin-borde);
+  color: var(--admin-modal-accion-texto);
 }
 
-[data-theme="light"] .caja-modal--admin-desactivar .titulo-modal {
-  color: #1d1809;
-}
-
+[data-theme="light"] .caja-modal--admin-desactivar .titulo-modal,
 [data-theme="light"] .caja-modal--admin-desactivar .admin-texto-confirmacion strong {
-  color: #1d1809;
+  color: var(--admin-texto);
 }
 
 [data-theme="light"] .caja-modal--admin-desactivar .admin-texto-confirmacion {
-  color: #5c4f30;
+  color: var(--admin-texto-secundario);
 }
 
 [data-theme="light"] .caja-modal--admin-desactivar .admin-modal-nota {
-  background: #fbeaea;
-  color: #5c2730;
+  background: var(--admin-banner-peligro-fondo);
+  border-color: var(--admin-banner-peligro-borde);
+  color: var(--admin-banner-peligro-texto);
 }
 
-[data-theme="light"] .caja-modal--admin-desactivar .admin-boton-peligro {
-  background: #c62828;
-}
-
-[data-theme="light"] .caja-modal--admin-desactivar .boton-cerrar-modal {
-  background: #f2ead9;
-  border-color: #e2d6b8;
-}
-
-[data-theme="light"] .caja-modal--admin-desactivar .admin-boton-secundario {
-  background: #f2ead9;
-  border-color: #e2d6b8;
+[data-theme="light"] .caja-modal--admin-desactivar .admin-modal-nota svg {
+  color: var(--admin-peligro);
 }

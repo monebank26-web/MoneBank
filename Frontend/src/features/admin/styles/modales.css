@@ -115,6 +115,43 @@
   text-align: center;
 }
 
+[data-theme="light"] .boton-cerrar-modal,
+[data-theme="light"] .caja-modal--admin-detalle .boton-cerrar-modal,
+[data-theme="light"] .caja-modal--admin-desbloquear .boton-cerrar-modal,
+[data-theme="light"] .caja-modal--admin-bloquear .boton-cerrar-modal,
+[data-theme="light"] .caja-modal--admin-restablecer .boton-cerrar-modal,
+[data-theme="light"] .caja-modal--admin-editar .boton-cerrar-modal,
+[data-theme="light"] .caja-modal--admin-desactivar .boton-cerrar-modal {
+  background: transparent;
+  border-color: transparent;
+  color: var(--admin-icono-cerrar);
+}
+
+[data-theme="light"] .boton-cerrar-modal:hover,
+[data-theme="light"] .caja-modal--admin-detalle .boton-cerrar-modal:hover,
+[data-theme="light"] .caja-modal--admin-desbloquear .boton-cerrar-modal:hover,
+[data-theme="light"] .caja-modal--admin-bloquear .boton-cerrar-modal:hover,
+[data-theme="light"] .caja-modal--admin-restablecer .boton-cerrar-modal:hover,
+[data-theme="light"] .caja-modal--admin-editar .boton-cerrar-modal:hover,
+[data-theme="light"] .caja-modal--admin-desactivar .boton-cerrar-modal:hover {
+  background: var(--admin-icono-cerrar-fondo-hover);
+  border-color: transparent;
+  color: var(--admin-icono-cerrar-hover);
+}
+
 [data-theme="light"] .admin-modal-titulo {
-  color: #1d1809;
+  color: var(--admin-texto);
+}
+
+[data-theme="light"] .admin-modal-usuario {
+  background: var(--admin-superficie);
+  border-color: var(--admin-borde);
+}
+
+[data-theme="light"] .admin-modal-usuario__datos strong {
+  color: var(--admin-texto);
+}
+
+[data-theme="light"] .admin-modal-usuario__datos span {
+  color: var(--admin-apagado);
 }

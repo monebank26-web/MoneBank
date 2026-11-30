@@ -116,7 +116,28 @@
 }
 
 [data-theme="light"] .caja-modal.caja-modal--admin-desbloquear {
-  background: #fffdf8;
-  border-color: #e2d6b8;
-  color: #1d1809;
+  background: var(--admin-superficie);
+  border-color: var(--admin-borde);
+  color: var(--admin-modal-accion-texto);
+}
+
+[data-theme="light"] .caja-modal--admin-desbloquear .admin-modal-icono--primario {
+  background: var(--admin-dorado-suave);
+  border-color: var(--admin-dorado-borde);
+  color: var(--admin-dorado);
+  box-shadow: none;
+}
+
+[data-theme="light"] .admin-auditoria {
+  background: var(--admin-auditoria-fondo);
+  border-color: var(--admin-auditoria-borde);
+  color: var(--admin-auditoria-texto);
+}
+
+[data-theme="light"] .admin-auditoria svg {
+  color: var(--admin-dorado);
+}
+
+[data-theme="light"] .admin-modal-texto--desbloqueo {
+  color: var(--admin-texto-secundario);
 }
