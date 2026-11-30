@@ -1,6 +1,7 @@
 import React from 'react';
 import { Icon } from '@iconify/react';
 import Modal from '../../../shared/components/Modal';
+import './ModalEditarUsuario.css';
 
 const ModalEditarUsuario = ({ open, onClose, formulario, setFormulario, onGuardar, error, guardando }) => (
   <Modal

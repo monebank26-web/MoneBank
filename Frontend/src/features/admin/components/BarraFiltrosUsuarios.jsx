@@ -1,6 +1,7 @@
 import React from 'react';
 import { Icon } from '@iconify/react';
 import { ROL_ADMIN, ROL_USUARIO } from '../utils/usuariosAdmin';
+import './BarraFiltrosUsuarios.css';
 
 const ROLES_FILTRO = [
   { etiqueta: 'Todos', valor: '' },

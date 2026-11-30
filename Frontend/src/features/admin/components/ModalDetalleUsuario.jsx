@@ -15,6 +15,7 @@ import {
   puedeRestablecerPassword,
   tieneBloqueoTemporalAdmin,
 } from '../utils/usuariosAdmin';
+import './ModalDetalleUsuario.css';
 
 const ModalDetalleUsuario = ({
   open,

@@ -1,0 +1,137 @@
+/* Botones compartidos del panel admin. */
+
+.admin-boton-peligro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  border-radius: var(--radius-sm);
+  padding: 13px;
+  font-size: 15px;
+  font-weight: 700;
+  transition: opacity 0.2s, background 0.2s;
+  background: var(--color-danger);
+  color: var(--color-blanco);
+}
+
+.admin-boton-primario {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  border-radius: var(--radius-sm);
+  padding: 13px;
+  font-size: 15px;
+  font-weight: 700;
+  transition: opacity 0.2s, background 0.2s;
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+.admin-boton-peligro svg {
+  font-size: 17px;
+}
+
+.admin-boton-primario svg {
+  font-size: 17px;
+}
+
+.admin-boton-peligro:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.admin-boton-peligro:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.admin-boton-secundario {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  color: var(--color-text-soft);
+  font-size: 14px;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.admin-boton-secundario:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.admin-boton-secundario:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.admin-boton-primario:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.admin-boton-primario:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+[data-theme="light"] .admin-boton-primario,
+[data-theme="light"] .admin-detalle__boton--principal,
+[data-theme="light"] .caja-modal--admin-desbloquear .admin-boton-primario,
+[data-theme="light"] .caja-modal--admin-restablecer .admin-boton-primario,
+[data-theme="light"] .caja-modal--admin-editar .boton-principal {
+  background: var(--admin-dorado);
+  border-color: var(--admin-dorado);
+  color: var(--admin-on-primario);
+}
+
+[data-theme="light"] .admin-boton-primario:hover:not(:disabled),
+[data-theme="light"] .admin-detalle__boton--principal:hover:not(:disabled),
+[data-theme="light"] .caja-modal--admin-desbloquear .admin-boton-primario:hover:not(:disabled),
+[data-theme="light"] .caja-modal--admin-restablecer .admin-boton-primario:hover:not(:disabled),
+[data-theme="light"] .caja-modal--admin-editar .boton-principal:hover:not(:disabled) {
+  background: var(--admin-dorado-hover);
+  border-color: var(--admin-dorado-hover);
+}
+
+[data-theme="light"] .admin-boton-peligro,
+[data-theme="light"] .caja-modal--admin-bloquear .admin-boton-peligro,
+[data-theme="light"] .caja-modal--admin-desactivar .admin-boton-peligro {
+  background: var(--admin-peligro);
+  color: var(--admin-on-primario);
+}
+
+[data-theme="light"] .admin-boton-peligro:hover:not(:disabled),
+[data-theme="light"] .caja-modal--admin-bloquear .admin-boton-peligro:hover:not(:disabled),
+[data-theme="light"] .caja-modal--admin-desactivar .admin-boton-peligro:hover:not(:disabled) {
+  background: var(--admin-peligro-hover);
+}
+
+[data-theme="light"] .admin-boton-secundario,
+[data-theme="light"] .caja-modal--admin-bloquear .admin-boton-secundario,
+[data-theme="light"] .caja-modal--admin-desbloquear .admin-boton-secundario,
+[data-theme="light"] .caja-modal--admin-restablecer .admin-boton-secundario,
+[data-theme="light"] .caja-modal--admin-desactivar .admin-boton-secundario,
+[data-theme="light"] .admin-editar__cancelar,
+[data-theme="light"] .admin-detalle__boton--secundario {
+  background: var(--admin-boton-cancelar);
+  border: 1px solid var(--admin-borde);
+  color: var(--admin-boton-cancelar-texto);
+}
+
+[data-theme="light"] .admin-boton-secundario:hover:not(:disabled),
+[data-theme="light"] .caja-modal--admin-bloquear .admin-boton-secundario:hover:not(:disabled),
+[data-theme="light"] .caja-modal--admin-desbloquear .admin-boton-secundario:hover:not(:disabled),
+[data-theme="light"] .caja-modal--admin-restablecer .admin-boton-secundario:hover:not(:disabled),
+[data-theme="light"] .caja-modal--admin-desactivar .admin-boton-secundario:hover:not(:disabled),
+[data-theme="light"] .admin-editar__cancelar:hover:not(:disabled),
+[data-theme="light"] .admin-detalle__boton--secundario:hover:not(:disabled) {
+  background: var(--admin-boton-cancelar-hover);
+  border-color: var(--admin-borde-fuerte);
+  color: var(--admin-texto);
+}
