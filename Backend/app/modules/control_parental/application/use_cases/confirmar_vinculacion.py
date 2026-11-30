@@ -57,7 +57,6 @@ class ConfirmarVinculacionUseCase:
         vinculacion = ControlParental.crear(id_padre, id_hijo)
         resultado = self.repository.guardar_vinculacion(vinculacion)
 
-        # La vinculación define el tipo efectivo de ambas cuentas.
         self.unit_of_work.usuarios.update(
             id_padre,
             {"id_tipo_usuario": PADRE},

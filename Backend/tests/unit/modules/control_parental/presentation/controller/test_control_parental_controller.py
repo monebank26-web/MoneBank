@@ -141,13 +141,13 @@ def test_listar_hijos_mapea_error_generico_a_403(mock_use_case):
 
     controller = crear_controller()
     current_user = Mock(id_usuario=7)
-    mock_use_case.return_value.execute.side_effect = ValueError("algo fall├│")
+    mock_use_case.return_value.execute.side_effect = ValueError("algo falló")
 
     with pytest.raises(HTTPException) as excinfo:
         controller.listar_hijos(current_user)
 
     assert excinfo.value.status_code == 403
-    assert excinfo.value.detail == "algo fall├│"
+    assert excinfo.value.detail == "algo falló"
 
 
 @patch(

@@ -31,12 +31,18 @@ export const useCambiarPassword = () => {
   const [errorPassword, setErrorPassword] = useState('');
   const [exitoPassword, setExitoPassword] = useState('');
   const [cargandoPassword, setCargandoPassword] = useState(false);
+  const temporizadorCierre = useRef(null);
+
+  useEffect(() => () => clearTimeout(temporizadorCierre.current), []);
 
   const handleChangePassword = (e) => {
+    setErrorPassword('');
+    setExitoPassword('');
     setFormPassword({ ...formPassword, [e.target.name]: e.target.value });
   };
 
   const handleCerrarModalPassword = () => {
+    clearTimeout(temporizadorCierre.current);
     setModalPassword(false);
     setFormPassword({ actual: '', nueva: '', confirmar: '' });
     setErrorPassword('');
@@ -74,7 +80,7 @@ export const useCambiarPassword = () => {
       );
 
       setExitoPassword('Contraseña actualizada correctamente.');
-      setTimeout(() => {
+      temporizadorCierre.current = setTimeout(() => {
         handleCerrarModalPassword();
       }, 1200);
     } catch (err) {

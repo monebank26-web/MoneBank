@@ -2,8 +2,10 @@ import { useAuthForm } from '../hooks/useAuthForm';
 import CampoContrasena from '../../../shared/components/CampoContrasena';
 import './Auth.css';
 import React, { useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { ROUTES } from '../../../core/constants';
+import { MENSAJE_SESION_EXPIRADA } from '../../../core/utils/tokenSesion';
+import PanelMarcaAutenticacion from '../components/PanelMarcaAutenticacion';
 
 const IconoOjo = ({ cerrado = false }) => (
   <svg
@@ -65,7 +67,13 @@ const LoginPage = () => {
   const { submit, loading, error } =
     useAuthForm('login');
   const location = useLocation();
+  const [searchParams] = useSearchParams();
   const avisoRecuperacion = location.state?.mensajeRecuperacion;
+  const avisoSesion =
+    searchParams.get('sesion') === 'expirada'
+      ? MENSAJE_SESION_EXPIRADA
+      : null;
+  const aviso = avisoRecuperacion || avisoSesion;
 
   const [form, setForm] = useState({
     email: '',
@@ -93,19 +101,7 @@ const LoginPage = () => {
 
   return (
     <div className="contenedor-autenticacion">
-      <video
-        id="video-fondo-pantalla"
-        autoPlay
-        muted
-        loop
-      >
-        <source
-          src="/video.mp4"
-          type="video/mp4"
-        />
-      </video>
-
-      <div className="capa-oscura-video" />
+      <PanelMarcaAutenticacion />
 
       <div className="tarjeta-autenticacion">
         <div className="marca-autenticacion">
@@ -128,13 +124,13 @@ const LoginPage = () => {
           onSubmit={handleSubmit}
           className="formulario-autenticacion"
         >
-          {avisoRecuperacion && (
+          {aviso && (
             <p
               className="recuperacion-mensaje"
               role="status"
               aria-live="polite"
             >
-              {avisoRecuperacion}
+              {aviso}
             </p>
           )}
 

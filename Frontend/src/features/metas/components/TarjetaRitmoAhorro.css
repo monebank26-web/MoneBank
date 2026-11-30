@@ -63,6 +63,13 @@
   color: var(--color-text-muted);
 }
 
+.mensaje-aporte-programado,
+.nombre-aporte-programado {
+  margin: 0;
+  font-size: 13px;
+  color: var(--color-text-muted);
+}
+
 .cifras-aporte-programado {
   display: flex;
   align-items: baseline;

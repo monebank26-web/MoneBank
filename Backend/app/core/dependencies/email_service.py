@@ -1,7 +1,6 @@
 import logging
-import smtplib
-from email.mime.multipart import MIMEMultipart
-from email.mime.text import MIMEText
+
+import httpx
 
 from app.core.config.settings import settings
 from app.core.constants import MINUTOS_TOKEN_RECUPERACION
@@ -11,7 +10,6 @@ class EmailService:
 
     def _construir_correo_recuperacion(
         self,
-        correo,
         codigo,
         asunto,
         titulo,
@@ -61,22 +59,36 @@ class EmailService:
             "</body></html>"
         )
 
-        msg = MIMEMultipart("alternative")
-        msg.attach(MIMEText(texto, "plain", "utf-8"))
-        msg.attach(MIMEText(html, "html", "utf-8"))
-        msg["Subject"] = asunto
-        msg["From"] = settings.EMAIL_USER
-        msg["To"] = correo
+        return {
+            "asunto": asunto,
+            "texto": texto,
+            "html": html,
+        }
 
-        return msg
-
-    def _enviar_correo(self, msg, correo, tipo):
+    def _enviar_correo(self, correo, asunto, texto, html, tipo):
         logger = logging.getLogger(__name__)
 
         try:
-            with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
-                server.login(settings.EMAIL_USER, settings.EMAIL_PASSWORD)
-                server.send_message(msg)
+            respuesta = httpx.post(
+                settings.BREVO_API_URL,
+                headers={
+                    "accept": "application/json",
+                    "api-key": settings.BREVO_API_KEY,
+                    "content-type": "application/json",
+                },
+                json={
+                    "sender": {
+                        "name": settings.EMAIL_FROM_NAME,
+                        "email": settings.EMAIL_FROM,
+                    },
+                    "to": [{"email": correo}],
+                    "subject": asunto,
+                    "textContent": texto,
+                    "htmlContent": html,
+                },
+                timeout=settings.BREVO_TIMEOUT,
+            )
+            respuesta.raise_for_status()
             logger.info("%s enviado a %s", tipo, correo)
             return True
         except Exception as error:
@@ -94,8 +106,7 @@ class EmailService:
             "'¿Olvidaste tu contraseña?' en el inicio de sesión y escribe "
             "tu correo y este código."
         )
-        msg = self._construir_correo_recuperacion(
-            correo=correo,
+        mensaje = self._construir_correo_recuperacion(
             codigo=codigo,
             asunto="MoneBank - Código de recuperación de contraseña",
             titulo="MoneBank - Recuperación de contraseña",
@@ -107,9 +118,11 @@ class EmailService:
         )
 
         return self._enviar_correo(
-            msg,
-            correo,
-            "código de recuperación",
+            correo=correo,
+            asunto=mensaje["asunto"],
+            texto=mensaje["texto"],
+            html=mensaje["html"],
+            tipo="código de recuperación",
         )
 
     def send_password_reset_by_admin(self, correo: str, codigo: str):
@@ -118,8 +131,7 @@ class EmailService:
             "'¿Olvidaste tu contraseña?' y luego 'Ya tengo un código' en el "
             "inicio de sesión y escribe tu correo y este código."
         )
-        msg = self._construir_correo_recuperacion(
-            correo=correo,
+        mensaje = self._construir_correo_recuperacion(
             codigo=codigo,
             asunto="MoneBank - Código de restablecimiento de contraseña",
             titulo="MoneBank - Restablecimiento de contraseña",
@@ -135,26 +147,31 @@ class EmailService:
         )
 
         return self._enviar_correo(
-            msg,
-            correo,
-            "código de restablecimiento administrativo",
+            correo=correo,
+            asunto=mensaje["asunto"],
+            texto=mensaje["texto"],
+            html=mensaje["html"],
+            tipo="código de restablecimiento administrativo",
         )
 
     def send_parental_code(self, correo: str, codigo: str, operacion: str):
-        from email.mime.text import MIMEText
-        import logging
-        msg = MIMEText(f"<h2>MoneBank - Código de {operacion}</h2><p>Tu código es:</p><h1>{codigo}</h1><p>Expira en 15 minutos y solo puede usarse una vez.</p>", "html")
-        msg["Subject"] = f"MoneBank - Código de {operacion}"
-        msg["From"] = settings.EMAIL_USER
-        msg["To"] = correo
-        try:
-            with smtplib.SMTP_SSL("smtp.gmail.com", 465) as server:
-                server.login(settings.EMAIL_USER, settings.EMAIL_PASSWORD)
-                server.send_message(msg)
-            return True
-        except Exception as error:
-            logging.getLogger(__name__).error("Error enviando código parental: %s", error)
-            return False
+        titulo = f"MoneBank - Código de {operacion}"
+        vigencia = "Expira en 15 minutos y solo puede usarse una vez."
+        texto = f"{titulo}\n\nTu código es:\n{codigo}\n\n{vigencia}\n"
+        html = (
+            f"<h2>{titulo}</h2>"
+            "<p>Tu código es:</p>"
+            f"<h1>{codigo}</h1>"
+            f"<p>{vigencia}</p>"
+        )
+
+        return self._enviar_correo(
+            correo=correo,
+            asunto=titulo,
+            texto=texto,
+            html=html,
+            tipo=f"código de {operacion}",
+        )
 
 
 def get_email_service() -> EmailService:

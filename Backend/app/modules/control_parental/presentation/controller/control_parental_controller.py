@@ -136,7 +136,7 @@ class ControlParentalController:
         self.unit_of_work.commit()
 
         return SolicitudResponse(
-            mensaje="C├│digo enviado al correo del padre",
+            mensaje="Código enviado al correo del padre",
             id_solicitud=solicitud.id_solicitud,
         )
 
