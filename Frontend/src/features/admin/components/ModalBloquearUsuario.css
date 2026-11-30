@@ -1,0 +1,243 @@
+/* Modal de bloqueo de usuario. */
+
+.admin-textarea {
+  min-height: 104px;
+  resize: vertical;
+  font-family: var(--font-body);
+  line-height: 1.5;
+}
+
+.admin-textarea--invalido {
+  border-color: var(--color-danger);
+}
+
+.admin-contador {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.admin-contador__minimo--error {
+  color: var(--color-danger);
+}
+
+.caja-modal.caja-modal--admin-bloquear {
+  background: radial-gradient(ellipse at 50% 0%, rgba(239, 68, 68, 0.1), transparent 45%),
+    #100d0a;
+  border: 1px solid #2b2620;
+  border-radius: 16px;
+}
+
+.caja-modal--admin-bloquear .encabezado-modal {
+  border-bottom: 1px solid #26211b;
+}
+
+.caja-modal--admin-bloquear .titulo-modal {
+  color: #ffffff;
+}
+
+.caja-modal--admin-bloquear .boton-cerrar-modal {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #1f1b18;
+  border: 1px solid #2e2924;
+  color: #a89f96;
+}
+
+.caja-modal--admin-bloquear .boton-cerrar-modal:hover {
+  background: #2a2420;
+  color: #ffffff;
+}
+
+.caja-modal--admin-bloquear .boton-cerrar-modal:focus-visible {
+  outline: 2px solid var(--admin-dorado);
+  outline-offset: 2px;
+}
+
+.caja-modal--admin-bloquear .admin-boton-peligro:focus-visible {
+  outline: 2px solid var(--admin-dorado);
+  outline-offset: 2px;
+}
+
+.caja-modal--admin-bloquear .admin-boton-secundario:focus-visible {
+  outline: 2px solid var(--admin-dorado);
+  outline-offset: 2px;
+}
+
+.caja-modal--admin-bloquear .admin-modal-icono--bloqueo {
+  width: 64px;
+  height: 64px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: #ef4444;
+  box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.12),
+    0 0 0 7px rgba(239, 68, 68, 0.3),
+    0 0 25px rgba(239, 68, 68, 0.22);
+  font-size: 28px;
+}
+
+.caja-modal--admin-bloquear .admin-modal-usuario {
+  background: #1b1714;
+  border: 1px solid #2b2620;
+  border-radius: 10px;
+}
+
+.caja-modal--admin-bloquear .admin-modal-usuario__avatar {
+  background: #241d12;
+  border: 1px solid rgba(229, 178, 76, 0.35);
+  color: var(--admin-dorado);
+}
+
+.caja-modal--admin-bloquear .admin-modal-usuario__datos strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.caja-modal--admin-bloquear .admin-modal-usuario__datos span {
+  color: #b8b0a8;
+}
+
+.caja-modal--admin-bloquear .admin-modal-texto {
+  color: #e5e0d8;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.caja-modal--admin-bloquear .etiqueta-campo {
+  color: #e5e0d8;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.caja-modal--admin-bloquear .campo-entrada {
+  background: #171411;
+  border: 1px solid #2e2924;
+  border-radius: 10px;
+  color: #ffffff;
+  font-size: 13px;
+}
+
+.caja-modal--admin-bloquear .campo-entrada:focus {
+  background: #171411;
+  border-color: #2e2924;
+}
+
+.caja-modal--admin-bloquear .campo-entrada:focus-visible {
+  border-color: rgba(229, 178, 76, 0.5);
+}
+
+.caja-modal--admin-bloquear .campo-entrada::placeholder {
+  color: #7a726a;
+}
+
+.caja-modal--admin-bloquear .admin-contador {
+  color: #e5e0d8;
+  font-size: 12px;
+}
+
+.caja-modal--admin-bloquear .admin-contador__minimo--error {
+  color: #f87171;
+}
+
+.caja-modal--admin-bloquear .admin-modal-aviso {
+  background: #1b1714;
+  border: 1px solid #2b2620;
+  border-radius: 10px;
+  color: #a89f96;
+  font-size: 12px;
+}
+
+.caja-modal--admin-bloquear .admin-modal-aviso svg {
+  color: var(--admin-dorado);
+  font-size: 15px;
+}
+
+.caja-modal--admin-bloquear .admin-boton-peligro {
+  background: #dc3e3e;
+  color: #ffffff;
+  font-weight: 700;
+  box-shadow: 0 4px 18px rgba(220, 62, 62, 0.28);
+}
+
+.caja-modal--admin-bloquear .admin-boton-peligro:hover:not(:disabled) {
+  background: #e04343;
+}
+
+.caja-modal--admin-bloquear .admin-boton-secundario {
+  background: #211d1a;
+  border: 1px solid #332d28;
+  color: #ffffff;
+}
+
+.caja-modal--admin-bloquear .admin-boton-secundario:hover:not(:disabled) {
+  border-color: #4a423a;
+  color: #ffffff;
+}
+
+[data-theme="light"] .caja-modal.caja-modal--admin-bloquear {
+  background: #fffdf8;
+  border-color: #e2d6b8;
+}
+
+[data-theme="light"] .caja-modal--admin-bloquear .titulo-modal {
+  color: #1d1809;
+}
+
+[data-theme="light"] .caja-modal--admin-bloquear .admin-modal-texto {
+  color: #5c4f30;
+}
+
+[data-theme="light"] .caja-modal--admin-bloquear .etiqueta-campo {
+  color: #5c4f30;
+}
+
+[data-theme="light"] .caja-modal--admin-bloquear .admin-contador {
+  color: #5c4f30;
+}
+
+[data-theme="light"] .caja-modal--admin-bloquear .campo-entrada {
+  background: #f7f1e6;
+  border-color: #e2d6b8;
+  color: #1d1809;
+}
+
+[data-theme="light"] .caja-modal--admin-bloquear .campo-entrada:focus {
+  background: #f7f1e6;
+  border-color: #e2d6b8;
+}
+
+[data-theme="light"] .caja-modal--admin-bloquear .campo-entrada:focus-visible {
+  border-color: rgba(169, 130, 47, 0.5);
+}
+
+[data-theme="light"] .caja-modal--admin-bloquear .admin-modal-usuario {
+  background: #f7f1e6;
+  border-color: #e2d6b8;
+}
+
+[data-theme="light"] .caja-modal--admin-bloquear .admin-modal-usuario__datos strong {
+  color: #1d1809;
+}
+
+[data-theme="light"] .caja-modal--admin-bloquear .admin-modal-usuario__datos span {
+  color: #7a6c48;
+}
+
+[data-theme="light"] .caja-modal--admin-bloquear .admin-modal-aviso {
+  background: #f7f1e6;
+  border-color: #e2d6b8;
+  color: #7a6c48;
+}
+
+[data-theme="light"] .caja-modal--admin-bloquear .admin-boton-peligro {
+  background: #c62828;
+}
+
+[data-theme="light"] .caja-modal--admin-bloquear .admin-boton-secundario {
+  background: #f2ead9;
+  border-color: #e2d6b8;
+  color: #1d1809;
+}

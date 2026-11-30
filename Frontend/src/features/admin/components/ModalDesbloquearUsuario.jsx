@@ -6,6 +6,7 @@ import {
   accionCuentaAdmin,
   textoConfirmacionDesbloqueo,
 } from '../utils/usuariosAdmin';
+import './ModalDesbloquearUsuario.css';
 
 const ModalDesbloquearUsuario = ({
   open,

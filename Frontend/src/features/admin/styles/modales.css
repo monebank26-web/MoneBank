@@ -1,0 +1,120 @@
+/* Piezas compartidas de los modales del panel admin. */
+
+.admin-modal-icono {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  background: var(--color-surface-2);
+  color: var(--color-text-soft);
+  font-size: 26px;
+  box-shadow: 0 0 0 6px var(--color-surface-2);
+}
+
+.admin-modal-icono--bloqueo {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  box-shadow: 0 0 0 6px var(--color-danger-soft);
+}
+
+.admin-modal-icono--peligro {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+  box-shadow: 0 0 0 6px var(--color-danger-soft);
+}
+
+.admin-modal-usuario {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--color-surface-2);
+  border-radius: var(--radius-sm);
+}
+
+.admin-modal-usuario__avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-family: var(--font-display);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin-modal-usuario__datos {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.admin-modal-usuario__datos strong {
+  overflow: hidden;
+  color: var(--color-text);
+  font-size: 13px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.admin-modal-usuario__datos span {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.admin-modal-texto {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.admin-modal-aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--color-surface-2);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-modal-aviso svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--color-accent);
+  font-size: 15px;
+}
+
+.admin-modal-icono--primario {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  box-shadow: 0 0 0 6px var(--color-accent-soft);
+}
+
+.admin-modal-titulo {
+  margin: 0;
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 20px;
+  font-weight: 700;
+  text-align: center;
+}
+
+[data-theme="light"] .admin-modal-titulo {
+  color: #1d1809;
+}

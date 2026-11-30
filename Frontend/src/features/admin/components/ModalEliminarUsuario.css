@@ -1,0 +1,160 @@
+/* Modal de desactivación de usuario. */
+
+.admin-texto-confirmacion {
+  margin: 0;
+  color: var(--color-text-soft);
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.admin-texto-confirmacion strong {
+  color: var(--color-text);
+}
+
+.admin-modal-nota {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  background: var(--color-danger-soft);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-soft);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.admin-modal-nota svg {
+  flex-shrink: 0;
+  margin-top: 1px;
+  color: var(--color-danger);
+  font-size: 15px;
+}
+
+.caja-modal--admin-desactivar {
+  color: #ffffff;
+}
+
+.caja-modal--admin-desactivar .boton-cerrar-modal:focus-visible {
+  outline: 2px solid var(--admin-dorado);
+  outline-offset: 2px;
+}
+
+.caja-modal.caja-modal--admin-desactivar {
+  background: #100d0a;
+  border-color: #2b2620;
+  border-radius: 16px;
+}
+
+.caja-modal--admin-desactivar .encabezado-modal {
+  border-bottom: 1px solid #2b2620;
+}
+
+.caja-modal--admin-desactivar .titulo-modal {
+  color: #ffffff;
+}
+
+.caja-modal--admin-desactivar .boton-cerrar-modal {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #1f1b18;
+  border: 1px solid #2e2924;
+  color: var(--admin-gris);
+}
+
+.caja-modal--admin-desactivar .boton-cerrar-modal:hover {
+  background: #2a2420;
+  color: #ffffff;
+}
+
+.caja-modal--admin-desactivar .admin-modal-icono--peligro {
+  width: 64px;
+  height: 64px;
+  background: rgba(239, 68, 68, 0.08);
+  border: 1px solid rgba(239, 68, 68, 0.3);
+  color: var(--admin-rojo);
+  box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.12),
+    0 0 25px rgba(239, 68, 68, 0.2);
+  font-size: 28px;
+}
+
+.caja-modal--admin-desactivar .admin-texto-confirmacion {
+  color: #b8b0a8;
+  line-height: 1.6;
+}
+
+.caja-modal--admin-desactivar .admin-texto-confirmacion strong {
+  color: #ffffff;
+  font-weight: 700;
+}
+
+.caja-modal--admin-desactivar .admin-modal-nota {
+  background: #241414;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: 8px;
+  color: #e2d4d4;
+}
+
+.caja-modal--admin-desactivar .admin-modal-nota svg {
+  color: var(--admin-rojo);
+}
+
+.caja-modal--admin-desactivar .admin-boton-peligro {
+  background: #dc3e3e;
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(220, 62, 62, 0.25);
+}
+
+.caja-modal--admin-desactivar .admin-boton-peligro:hover:not(:disabled) {
+  background: #e04343;
+}
+
+.caja-modal--admin-desactivar .admin-boton-secundario {
+  background: #211d1a;
+  border: 1px solid #332d28;
+  color: #ffffff;
+}
+
+.caja-modal--admin-desactivar .admin-boton-secundario:hover:not(:disabled) {
+  border-color: #4a423a;
+  color: #ffffff;
+}
+
+[data-theme="light"] .caja-modal.caja-modal--admin-desactivar {
+  background: #fffdf8;
+  border-color: #e2d6b8;
+  color: #1d1809;
+}
+
+[data-theme="light"] .caja-modal--admin-desactivar .titulo-modal {
+  color: #1d1809;
+}
+
+[data-theme="light"] .caja-modal--admin-desactivar .admin-texto-confirmacion strong {
+  color: #1d1809;
+}
+
+[data-theme="light"] .caja-modal--admin-desactivar .admin-texto-confirmacion {
+  color: #5c4f30;
+}
+
+[data-theme="light"] .caja-modal--admin-desactivar .admin-modal-nota {
+  background: #fbeaea;
+  color: #5c2730;
+}
+
+[data-theme="light"] .caja-modal--admin-desactivar .admin-boton-peligro {
+  background: #c62828;
+}
+
+[data-theme="light"] .caja-modal--admin-desactivar .boton-cerrar-modal {
+  background: #f2ead9;
+  border-color: #e2d6b8;
+}
+
+[data-theme="light"] .caja-modal--admin-desactivar .admin-boton-secundario {
+  background: #f2ead9;
+  border-color: #e2d6b8;
+}

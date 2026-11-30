@@ -5,6 +5,7 @@ import {
   LONGITUD_MAXIMA_MOTIVO_BLOQUEO,
   LONGITUD_MINIMA_MOTIVO_BLOQUEO,
 } from '../utils/usuariosAdmin';
+import './ModalBloquearUsuario.css';
 
 const ModalBloquearUsuario = ({
   open,

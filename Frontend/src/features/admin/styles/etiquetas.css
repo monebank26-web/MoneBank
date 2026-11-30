@@ -1,0 +1,104 @@
+/* Etiquetas, estados y mensajes compartidos del panel admin. */
+
+.admin-mensaje-error {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: var(--radius-sm);
+  padding: 8px 14px;
+  font-size: 13px;
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger);
+}
+
+.admin-etiqueta-rol {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-etiqueta-rol--administrador {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.admin-etiqueta-rol--normal {
+  background: var(--color-surface-2);
+  color: var(--color-text-soft);
+}
+
+.admin-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-estado svg {
+  flex-shrink: 0;
+}
+
+.admin-estado--activo {
+  background: var(--color-success-soft);
+  color: var(--color-success);
+}
+
+.admin-estado--inactivo {
+  background: var(--color-surface-2);
+  color: var(--color-text-muted);
+}
+
+.admin-estado--bloqueado {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.admin-etiqueta-temporal {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border-radius: 99px;
+  padding: 4px 10px;
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.admin-etiqueta-temporal svg {
+  flex-shrink: 0;
+}
+
+.admin-pagina .admin-etiqueta-rol {
+  background: var(--admin-fondo);
+  border: 1px solid var(--admin-borde);
+  color: var(--admin-texto);
+}
+
+.admin-pagina .admin-etiqueta-rol--administrador {
+  background: var(--admin-dorado-suave);
+  border-color: var(--admin-dorado);
+  color: var(--admin-dorado);
+}
+
+.admin-pagina .admin-estado--activo {
+  background: var(--admin-activo-suave);
+  color: var(--admin-activo);
+}
+
+.admin-pagina .admin-estado--bloqueado {
+  background: var(--admin-bloqueado-suave);
+  color: var(--admin-bloqueado);
+}
+
+.admin-pagina .admin-estado--inactivo {
+  background: var(--admin-fondo);
+  color: var(--admin-inactivo);
+}

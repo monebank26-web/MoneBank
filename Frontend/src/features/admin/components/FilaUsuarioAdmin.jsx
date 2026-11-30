@@ -12,6 +12,7 @@ import {
   puedeRestablecerPassword,
   tieneBloqueoTemporalAdmin,
 } from '../utils/usuariosAdmin';
+import './FilaUsuarioAdmin.css';
 
 const FilaUsuarioAdmin = ({ usuario, usuarioActual, onVerDetalle, onAccion }) => {
   const [menuAbierto, setMenuAbierto] = useState(false);

@@ -1,6 +1,7 @@
 import React from 'react';
 import { Icon } from '@iconify/react';
 import Modal from '../../../shared/components/Modal';
+import './ModalEliminarUsuario.css';
 
 // HU-0037: la interfaz habla de desactivar, aunque el servicio conserve
 // el nombre `eliminarUsuario` para no romper la API existente.

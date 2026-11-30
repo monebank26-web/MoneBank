@@ -1,0 +1,86 @@
+/* Botones compartidos del panel admin. */
+
+.admin-boton-peligro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  border-radius: var(--radius-sm);
+  padding: 13px;
+  font-size: 15px;
+  font-weight: 700;
+  transition: opacity 0.2s, background 0.2s;
+  background: var(--color-danger);
+  color: var(--color-blanco);
+}
+
+.admin-boton-primario {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  border-radius: var(--radius-sm);
+  padding: 13px;
+  font-size: 15px;
+  font-weight: 700;
+  transition: opacity 0.2s, background 0.2s;
+  background: var(--color-accent);
+  color: var(--color-bg);
+}
+
+.admin-boton-peligro svg {
+  font-size: 17px;
+}
+
+.admin-boton-primario svg {
+  font-size: 17px;
+}
+
+.admin-boton-peligro:hover:not(:disabled) {
+  opacity: 0.85;
+}
+
+.admin-boton-peligro:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.admin-boton-secundario {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  background: none;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  color: var(--color-text-soft);
+  font-size: 14px;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.admin-boton-secundario:hover:not(:disabled) {
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+.admin-boton-secundario:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+[data-theme="light"] .admin-boton-primario {
+  color: var(--color-text-hard);
+}
+
+.admin-boton-primario:hover:not(:disabled) {
+  background: var(--color-accent-hover);
+}
+
+.admin-boton-primario:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

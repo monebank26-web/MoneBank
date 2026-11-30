@@ -1,0 +1,450 @@
+/* Fila de usuario en el listado. */
+
+.admin-fila {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1.6fr) auto auto;
+  grid-template-areas: 'avatar datos etiquetas acciones';
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  padding: 12px 16px;
+  color: inherit;
+  font-family: var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+.admin-fila:hover {
+  background: var(--color-surface-2);
+  border-color: var(--color-accent);
+}
+
+.admin-fila:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.admin-fila--bloqueado {
+  background: linear-gradient(90deg, var(--color-danger-soft), var(--color-surface) 34%);
+  border-color: var(--color-danger-soft);
+}
+
+.admin-fila--bloqueado:hover {
+  background: linear-gradient(90deg, var(--color-danger-soft), var(--color-surface) 34%);
+  border-color: var(--color-danger);
+}
+
+.admin-fila--inactivo {
+  opacity: 0.68;
+}
+
+.admin-fila--inactivo:hover {
+  opacity: 1;
+}
+
+.admin-avatar {
+  grid-area: avatar;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.admin-avatar--administrador {
+  background: var(--color-accent-soft);
+  color: var(--color-accent);
+}
+
+.admin-avatar--normal {
+  background: var(--color-surface-2);
+  color: var(--color-text-soft);
+}
+
+.admin-fila__datos {
+  grid-area: datos;
+  min-width: 0;
+}
+
+.admin-fila__nombre {
+  display: block;
+  margin: 0 0 2px;
+  color: var(--color-text);
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-fila__correo {
+  display: block;
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: 12px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-fila__motivo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  margin-top: 4px;
+  color: var(--color-danger);
+  font-size: 12px;
+}
+
+.admin-fila__motivo svg {
+  flex-shrink: 0;
+}
+
+.admin-fila__motivo span {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.admin-fila__etiquetas {
+  grid-area: etiquetas;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.admin-fila__chevron {
+  grid-area: acciones;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  color: var(--color-text-muted);
+  font-size: 20px;
+  transition: color 0.15s, transform 0.15s;
+}
+
+.admin-fila:hover .admin-fila__chevron {
+  color: var(--color-accent);
+  transform: translateX(2px);
+}
+
+.admin-pagina .admin-fila {
+  appearance: none;
+  -webkit-appearance: none;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) 130px 130px 150px 76px;
+  grid-template-areas: 'usuario id rol estado acciones';
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  background: var(--admin-superficie);
+  border: 1px solid var(--admin-borde);
+  border-radius: 12px;
+  padding: 14px 16px;
+  color: var(--admin-texto);
+  text-align: left;
+  cursor: default;
+  transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+}
+
+.admin-pagina .admin-fila:hover {
+  background: var(--admin-superficie-hover);
+  border-color: var(--admin-borde-fuerte);
+}
+
+.admin-pagina .admin-fila--bloqueado {
+  background: linear-gradient(90deg, var(--admin-bloqueado-suave), var(--admin-superficie) 38%);
+  border-color: var(--admin-bloqueado-borde);
+}
+
+.admin-pagina .admin-fila--bloqueado:hover {
+  background: linear-gradient(90deg, var(--admin-bloqueado-suave), var(--admin-superficie) 38%);
+  border-color: var(--admin-bloqueado-borde);
+}
+
+.admin-pagina .admin-fila--inactivo {
+  opacity: 0.6;
+}
+
+.admin-pagina .admin-fila--inactivo:hover {
+  opacity: 1;
+}
+
+.admin-pagina .admin-fila__overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+}
+
+.admin-pagina .admin-fila__overlay:focus-visible {
+  outline: 2px solid var(--admin-dorado);
+  outline-offset: 2px;
+}
+
+.admin-pagina .admin-fila > :not(.admin-fila__overlay) {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.admin-pagina .admin-fila button {
+  pointer-events: auto;
+}
+
+.admin-pagina .admin-fila__usuario {
+  grid-area: usuario;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.admin-pagina .admin-fila__id {
+  grid-area: id;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--admin-apagado);
+  font-size: 11px;
+}
+
+.admin-pagina .admin-fila__id-valor {
+  color: var(--admin-dorado);
+  font-family: monospace;
+  font-size: 12px;
+}
+
+.admin-pagina .admin-fila__rol {
+  grid-area: rol;
+}
+
+.admin-pagina .admin-fila__estado {
+  grid-area: estado;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+}
+
+.admin-pagina .admin-fila__acciones {
+  grid-area: acciones;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  z-index: 5;
+}
+
+.admin-pagina .admin-avatar {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 14px;
+  border: 1px solid var(--admin-borde-fuerte);
+}
+
+.admin-pagina .admin-avatar--administrador {
+  background: var(--admin-dorado-suave);
+  color: var(--admin-dorado);
+  border-color: var(--admin-dorado);
+}
+
+.admin-pagina .admin-avatar--normal {
+  background: var(--admin-fondo);
+  color: var(--admin-texto);
+}
+
+.admin-pagina .admin-avatar--bloqueado {
+  filter: grayscale(0.35);
+}
+
+.admin-pagina .admin-avatar__estado {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 2px solid var(--admin-superficie);
+  background: var(--admin-activo);
+}
+
+.admin-pagina .admin-avatar__estado--bloqueado {
+  background: var(--admin-bloqueado);
+}
+
+.admin-pagina .admin-avatar__estado--inactivo {
+  background: var(--admin-inactivo);
+}
+
+.admin-pagina .admin-fila__punto-estado {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.admin-pagina .admin-fila__motivo-badge {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  border: 1px solid var(--admin-bloqueado-borde);
+  border-radius: 6px;
+  background: var(--admin-bloqueado-suave);
+  color: var(--admin-bloqueado);
+  padding: 3px 8px;
+  font-size: 11px;
+}
+
+.admin-pagina .admin-fila__icono {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--admin-apagado);
+  font-size: 18px;
+}
+
+.admin-pagina .admin-fila__icono:hover {
+  background: var(--admin-fondo);
+  border-color: var(--admin-borde-fuerte);
+  color: var(--admin-dorado);
+}
+
+.admin-pagina .admin-fila__icono:focus-visible {
+  outline: 2px solid var(--admin-dorado);
+  outline-offset: 2px;
+}
+
+.admin-pagina .admin-fila__menu-item:focus-visible {
+  outline: 2px solid var(--admin-dorado);
+  outline-offset: 2px;
+}
+
+.admin-pagina .admin-fila__menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 30;
+  min-width: 210px;
+  display: flex;
+  flex-direction: column;
+  padding: 6px;
+  background: var(--admin-menu);
+  border: 1px solid var(--admin-borde-fuerte);
+  border-radius: 10px;
+  box-shadow: var(--admin-sombra-menu), inset 0 1px 0 var(--admin-menu-brillo);
+  border-color: var(--admin-menu-borde);
+  pointer-events: auto;
+}
+
+.admin-pagina .admin-fila__menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--admin-texto);
+  padding: 9px 10px;
+  font-size: 13px;
+  text-align: left;
+}
+
+.admin-pagina .admin-fila__menu-item:hover {
+  background: var(--admin-borde-fuerte);
+}
+
+.admin-pagina .admin-fila__menu-item--peligro {
+  color: var(--admin-bloqueado);
+}
+
+.admin-pagina .admin-fila__icono[aria-expanded='true'] {
+  background: var(--admin-dorado-suave);
+  border-color: var(--admin-borde-fuerte);
+  color: var(--admin-dorado);
+}
+
+.admin-pagina .admin-fila--inactivo:has(.admin-fila__menu) {
+  opacity: 1;
+}
+
+.admin-pagina .admin-fila:has(.admin-fila__menu) {
+  z-index: 20;
+}
+
+@media (max-width: 900px) {
+
+  .admin-fila {
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    grid-template-areas: 'avatar datos acciones'
+      'avatar etiquetas acciones';
+    gap: 8px 12px;
+  }
+
+  .admin-fila__chevron {
+    align-self: center;
+  }
+
+  .admin-pagina .admin-fila {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    grid-template-areas: 'usuario rol acciones'
+      'id estado estado';
+  }
+
+  .admin-pagina .admin-fila__estado {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+}
+
+@media (max-width: 1100px) {
+
+  .admin-pagina .admin-fila {
+    grid-template-columns: minmax(0, 1.5fr) 110px 120px 140px 76px;
+  }
+
+}
+
+@media (max-width: 560px) {
+
+  .admin-pagina .admin-fila {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'usuario acciones'
+      'rol rol'
+      'id id'
+      'estado estado';
+  }
+
+}
