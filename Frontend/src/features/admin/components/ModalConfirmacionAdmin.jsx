@@ -1,6 +1,7 @@
 import React from 'react';
 import { Icon } from '@iconify/react';
 import Modal from '../../../shared/components/Modal';
+import './ModalConfirmacionAdmin.css';
 
 const ModalConfirmacionAdmin = ({
   open,

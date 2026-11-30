@@ -19,7 +19,11 @@ const SeccionDesvincularPadre = ({ relacion, onDesvinculado }) => {
   const esHijo =
     relacion &&
     Number(relacion.id_usuario_dependiente) ===
-      Number(user?.id);
+      Number(
+        user?.id ||
+          user?.id_usuario ||
+          user?.usuario_id
+      );
 
   if (!esHijo) {
     return null;

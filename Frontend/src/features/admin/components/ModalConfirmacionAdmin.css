@@ -1,0 +1,11 @@
+/* Modal de confirmación reutilizable del panel admin. */
+
+.admin-confirmacion .admin-boton-confirmar:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+.admin-confirmacion .admin-boton-secundario:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}

@@ -2,6 +2,7 @@ import React from 'react';
 import { Icon } from '@iconify/react';
 import ModalConfirmacionAdmin from './ModalConfirmacionAdmin';
 import { etiquetaRolAdmin } from '../utils/usuariosAdmin';
+import './ModalRestablecerPassword.css';
 
 const ModalRestablecerPassword = ({
   open,

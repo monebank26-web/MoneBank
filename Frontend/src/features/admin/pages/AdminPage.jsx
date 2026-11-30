@@ -2,6 +2,10 @@ import React from 'react';
 import { Icon } from '@iconify/react';
 import { useAuth } from '../../../core/context/AuthContext';
 import '../../../shared/styles/transacciones-modal.css';
+import '../styles/tokens.css';
+import '../styles/botones.css';
+import '../styles/etiquetas.css';
+import '../styles/modales.css';
 import { useUsuariosAdmin } from '../hooks/useUsuariosAdmin';
 import { useAccionesUsuarioAdmin } from '../hooks/useAccionesUsuarioAdmin';
 import { mensajeVacio, textoTotalUsuarios } from '../utils/usuariosAdmin';
@@ -40,7 +44,7 @@ const PiePaginacion = ({ pagina, totalPaginas, total, cantidad, onChange }) => {
   return (
     <div className="admin-pie">
       <p className="admin-pie__info">
-        Mostrando <strong>{cantidad}</strong> de <strong>{total}</strong> cuentas institucionales
+        Mostrando <strong>{cantidad}</strong> de <strong>{total}</strong> cuentas
       </p>
 
       <div className="admin-pie__controles">
