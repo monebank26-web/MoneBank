@@ -1,10 +1,17 @@
 import React, { useState } from 'react';
+import { useAuth } from '../../../core/context/AuthContext';
+import { TIPOS_USUARIO } from '../../../core/constants';
 import { useControlParental } from '../hooks/useControlParental';
+import {
+  notificarRelacionesActualizadas,
+} from '../hooks/useEstadoControlParental';
 import { controlParentalService } from '../services/controlParentalServices';
 import ModalCodigoParental from '../components/ModalCodigoParental';
 import './ControlParentalPage.css';
 
 const ControlParentalPage = () => {
+  const { actualizarUsuario } = useAuth();
+
   const {
     relaciones,
     cargando,
@@ -55,6 +62,12 @@ const ControlParentalPage = () => {
       );
 
       if (resultado) {
+        if (modal === 'vinculacion') {
+          actualizarUsuario({
+            id_tipo_usuario: TIPOS_USUARIO.PADRE,
+          });
+        }
+        notificarRelacionesActualizadas();
         setModal(null);
       }
 
@@ -111,7 +124,8 @@ const ControlParentalPage = () => {
         </form>
 
         <small>
-          El código de seis dígitos será enviado al correo del hijo.
+          El código de seis dígitos será enviado al correo del hijo. Pídeselo y
+          escríbelo aquí para confirmar la vinculación.
         </small>
       </section>
 
@@ -146,11 +160,7 @@ const ControlParentalPage = () => {
               </p>
 
               <p>
-                Padre: {relacion.id_usuario_parental}
-              </p>
-
-              <p>
-                Hijo: {relacion.id_usuario_dependiente}
+                Hijo: {relacion.nombre_hijo || 'Hijo vinculado'}
               </p>
             </div>
           ))}

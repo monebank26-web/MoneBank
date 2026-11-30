@@ -1,105 +1,177 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { formatMoney, formatFechaConHora } from '../../../core/utils/format';
 import { controlParentalDashboardService as service } from '../services/controlParentalDashboardService';
+import {
+  EVENTO_RELACIONES_ACTUALIZADAS,
+  useEstadoControlParental,
+} from '../hooks/useEstadoControlParental';
 import './ControlParentalDashboardPage.css';
 import ControlParentalPage from './ControlParentalPage';
 import MesadaPanel from '../components/MesadaPanel';
-
-
-const PERMISOS_ETIQUETAS = {
-  CONSULTAR_PERFIL: 'Consultar perfil',
-  CONSULTAR_SALDO: 'Consultar saldo',
-  CONSULTAR_TRANSACCIONES: 'Consultar transacciones',
-  CONSULTAR_AHORROS: 'Consultar ahorros',
-  GESTIONAR_BOLSILLOS: 'Gestionar bolsillos',
-  GESTIONAR_METAS: 'Gestionar metas',
-  ASIGNAR_MESADA: 'Asignar mesada',
-  ASIGNAR_RECOMPENSAS: 'Asignar recompensas',
-  BLOQUEAR_GASTOS: 'Bloquear gastos',
-};
+import ListaAlertasParentales from '../components/ListaAlertasParentales';
+import ListaSolicitudesPendientes from '../components/ListaSolicitudesPendientes';
+import ConfiguracionLimites from '../components/ConfiguracionLimites';
 
 
 const ControlParentalDashboardPage = () => {
+  const { estado: estadoParental } = useEstadoControlParental();
+
   const [mostrarVinculacion, setMostrarVinculacion] = useState(false);
   const [hijos, setHijos] = useState([]);
   const [hijoSeleccionado, setHijoSeleccionado] = useState(null);
   const [resumen, setResumen] = useState(null);
   const [transacciones, setTransacciones] = useState([]);
-  const [permisos, setPermisos] = useState([]);
+  const [alertas, setAlertas] = useState([]);
+  const [solicitudes, setSolicitudes] = useState([]);
+  const [limite, setLimite] = useState(null);
   const [cargando, setCargando] = useState(true);
-  const [guardando, setGuardando] = useState(false);
+  const [procesandoSolicitud, setProcesandoSolicitud] = useState(false);
+  const [guardandoLimite, setGuardandoLimite] = useState(false);
   const [error, setError] = useState('');
   const [mensaje, setMensaje] = useState('');
+  const alertasDelHijo = hijoSeleccionado
+    ? alertas.filter((alerta) => alerta.id_hijo === hijoSeleccionado.id_usuario)
+    : [];
+  const solicitudesDelHijo = hijoSeleccionado
+    ? solicitudes.filter((solicitud) => (
+      solicitud.id_usuario_dependiente === hijoSeleccionado.id_usuario
+    ))
+    : [];
+
   const cerrarPanelHijo = () => {
     setHijoSeleccionado(null);
     setResumen(null);
     setTransacciones([]);
-    setPermisos([]);
+    setLimite(null);
     setError('');
     setMensaje('');
   };
 
   
 
-  useEffect(() => {
-    const cargar = async () => {
-      try {
-        const data = await service.listarHijos();
-        setHijos(Array.isArray(data) ? data : []);
-      } catch (e) {
-        setError(e.message || 'No se pudieron cargar los hijos vinculados.');
-      } finally {
-        setCargando(false);
-      }
-    };
-    cargar();
+  const cargar = useCallback(async () => {
+    setCargando(true);
+    try {
+      const [dataHijos, dataAlertas, dataSolicitudes] = await Promise.all([
+        service.listarHijos(),
+        service.obtenerAlertas().catch(() => []),
+        service.listarSolicitudesPendientes().catch(() => []),
+      ]);
+      setHijos(Array.isArray(dataHijos) ? dataHijos : []);
+      setAlertas(Array.isArray(dataAlertas) ? dataAlertas : []);
+      setSolicitudes(
+        Array.isArray(dataSolicitudes) ? dataSolicitudes : []
+      );
+    } catch (e) {
+      setError(e.message || 'No se pudieron cargar los hijos vinculados.');
+    } finally {
+      setCargando(false);
+    }
   }, []);
+
+  useEffect(() => {
+    cargar();
+  }, [cargar]);
+
+  useEffect(() => {
+    window.addEventListener(EVENTO_RELACIONES_ACTUALIZADAS, cargar);
+    return () => {
+      window.removeEventListener(EVENTO_RELACIONES_ACTUALIZADAS, cargar);
+    };
+  }, [cargar]);
 
   const seleccionarHijo = async (hijo) => {
     setHijoSeleccionado(hijo);
     setError('');
     setMensaje('');
     try {
-      const [dataResumen, dataTransacciones, dataPermisos] = await Promise.all([
+      const [dataResumen, dataTransacciones, dataLimite] = await Promise.all([
         service.obtenerResumen(hijo.id_usuario),
         service.obtenerTransacciones(hijo.id_usuario),
-        service.obtenerPermisos(hijo.id_usuario),
+        service.obtenerLimite(hijo.id_usuario).catch(() => null),
       ]);
       setResumen(dataResumen);
       setTransacciones(Array.isArray(dataTransacciones) ? dataTransacciones : []);
-      setPermisos(Array.isArray(dataPermisos) ? dataPermisos : []);
+      setLimite(dataLimite || null);
     } catch (e) {
       setError(e.message || 'No se pudo cargar el panel del hijo.');
     }
   };
 
-  const cambiarPermiso = (nombre, permitido) => {
-    setPermisos((actuales) => actuales.map((permiso) => (
-      permiso.nombre_permiso === nombre ? { ...permiso, permitido } : permiso
-    )));
+  const recargarPendientes = async () => {
+    const [dataAlertas, dataSolicitudes] = await Promise.all([
+      service.obtenerAlertas().catch(() => []),
+      service.listarSolicitudesPendientes().catch(() => []),
+    ]);
+    setAlertas(Array.isArray(dataAlertas) ? dataAlertas : []);
+    setSolicitudes(Array.isArray(dataSolicitudes) ? dataSolicitudes : []);
   };
 
-  const guardarPermisos = async () => {
-    if (!hijoSeleccionado) return;
-    setGuardando(true);
+  const aprobarSolicitud = async (idSolicitud) => {
+    setProcesandoSolicitud(true);
     setError('');
     setMensaje('');
     try {
-      const payload = Object.fromEntries(
-        permisos.map((permiso) => [permiso.nombre_permiso, permiso.permitido])
-      );
-      const actualizados = await service.actualizarPermisos(
-        hijoSeleccionado.id_usuario,
-        payload
-      );
-      setPermisos(actualizados);
-      setMensaje('Los permisos se actualizaron correctamente.');
+      await service.aprobarSolicitud(idSolicitud);
+      await recargarPendientes();
+      setMensaje('La solicitud se aprobó y el gasto fue registrado.');
     } catch (e) {
-      setError(e.message || 'No se pudieron actualizar los permisos.');
+      setError(e.message || 'No se pudo aprobar la solicitud.');
     } finally {
-      setGuardando(false);
+      setProcesandoSolicitud(false);
     }
   };
+
+  const rechazarSolicitud = async (idSolicitud) => {
+    setProcesandoSolicitud(true);
+    setError('');
+    setMensaje('');
+    try {
+      await service.rechazarSolicitud(idSolicitud);
+      await recargarPendientes();
+      setMensaje('La solicitud se rechazó correctamente.');
+    } catch (e) {
+      setError(e.message || 'No se pudo rechazar la solicitud.');
+    } finally {
+      setProcesandoSolicitud(false);
+    }
+  };
+
+  const guardarLimite = async (datos) => {
+    if (!hijoSeleccionado) return;
+    setGuardandoLimite(true);
+    setError('');
+    setMensaje('');
+    try {
+      const guardado = await service.guardarLimite(
+        hijoSeleccionado.id_usuario,
+        datos
+      );
+      setLimite(guardado);
+      await recargarPendientes();
+      setMensaje('Los límites se guardaron correctamente.');
+    } catch (e) {
+      setError(e.message || 'No se pudieron guardar los límites.');
+    } finally {
+      setGuardandoLimite(false);
+    }
+  };
+
+  if (estadoParental && !estadoParental.puede_ver_control_parental) {
+    return (
+      <div className="cp-dashboard">
+        <section className="cp-empty">
+          <h2>Control parental no disponible</h2>
+          <p>
+            Esta sección solo está disponible para cuentas independientes y
+            cuentas con dependientes vinculados. Si tu cuenta está vinculada
+            como dependiente, desvincúlala desde «Mi perfil» para volver a
+            verla.
+          </p>
+        </section>
+      </div>
+    );
+  }
 
   if (cargando) return <div className="cp-dashboard"><p>Cargando control parental...</p></div>;
 
@@ -115,8 +187,8 @@ const ControlParentalDashboardPage = () => {
           }
         >
           {mostrarVinculacion
-            ? 'Volver a mis hijos'
-            : 'Vincular otra cuenta'}
+            ? (hijos.length ? 'Volver a mis hijos' : 'Ver mis hijos')
+            : (hijos.length ? 'Vincular otra cuenta' : 'Vincular cuenta')}
         </button>
       </div>
 
@@ -124,7 +196,7 @@ const ControlParentalDashboardPage = () => {
           <p className="cp-kicker">CONTROL PARENTAL</p>
   
           <h1>Mis cuentas dependientes</h1>
-          <p>Consulta y configura los permisos de tus hijos vinculados.</p>
+          <p>Consulta y administra las cuentas de tus hijos vinculados.</p>
         </div>
       </header>
 
@@ -164,7 +236,7 @@ const ControlParentalDashboardPage = () => {
             {!hijoSeleccionado ? (
               <section className="cp-empty cp-empty-detail">
                 <h2>Selecciona una cuenta</h2>
-                <p>Elige un hijo para consultar su resumen y configurar permisos.</p>
+                <p>Elige un hijo para consultar su resumen y configurar límites.</p>
               </section>
             ) : (
               <>
@@ -204,29 +276,21 @@ const ControlParentalDashboardPage = () => {
                   </div>
                 </section>
 
-                {/*<section className="cp-section">
-                  <div className="cp-section-title">
-                    <div><h3>Permisos parentales</h3><p>El backend valida estos permisos en cada operación.</p></div>
-                    <button type="button" onClick={guardarPermisos} disabled={guardando}>
-                      {guardando ? 'Guardando...' : 'Guardar permisos'}
-                    </button>
-                  </div>
-                  <div className="cp-permissions-grid">
-                    {permisos.map((permiso) => (
-                      <label className="cp-permission" key={permiso.nombre_permiso}>
-                        <span>
-                          <strong>{PERMISOS_ETIQUETAS[permiso.nombre_permiso] || permiso.nombre_permiso}</strong>
-                          <small>{permiso.permitido ? 'Permitido' : 'Bloqueado'}</small>
-                        </span>
-                        <input
-                          type="checkbox"
-                          checked={Boolean(permiso.permitido)}
-                          onChange={(e) => cambiarPermiso(permiso.nombre_permiso, e.target.checked)}
-                        />
-                      </label>
-                    ))}
-                  </div>
-                </section>*/}
+                <ListaAlertasParentales alertas={alertasDelHijo} />
+
+                <ListaSolicitudesPendientes
+                  solicitudes={solicitudesDelHijo}
+                  onAprobar={aprobarSolicitud}
+                  onRechazar={rechazarSolicitud}
+                  procesando={procesandoSolicitud}
+                />
+
+                <ConfiguracionLimites
+                  limite={limite}
+                  onGuardar={guardarLimite}
+                  guardando={guardandoLimite}
+                />
+
                 <MesadaPanel idHijo={hijoSeleccionado.id_usuario} />
 
                 <section className="cp-section">

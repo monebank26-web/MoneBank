@@ -1,7 +1,12 @@
 from app.core.security.JwtManager import JwtManager
 from app.core.security.PasswordHasher import PasswordHasher
 from app.core.config.settings import settings
-from app.shared.exceptions.business_exceptions import (InvalidCredentialsException, AccountLockedException )
+from app.shared.constants.estados import es_bloqueado, es_inactivo
+from app.shared.exceptions.auth_errors import (
+    AccountLockedException,
+    CuentaInactivaException,
+    InvalidCredentialsException,
+)
 
 class LoginUsuarioUseCase:
 
@@ -14,6 +19,12 @@ class LoginUsuarioUseCase:
 
         if not usuario:
             raise InvalidCredentialsException()
+
+        if es_bloqueado(usuario.estado):
+            raise AccountLockedException("Cuenta bloqueada por el administrador")
+
+        if es_inactivo(usuario.estado):
+            raise CuentaInactivaException()
 
         if self.repository.is_locked(usuario.id_usuario):
             raise AccountLockedException()
@@ -36,6 +47,7 @@ class LoginUsuarioUseCase:
             "expires_in": settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60,
             "usuario_id": usuario.id_usuario,
             "id_rol": usuario.id_rol,
+            "id_tipo_usuario": getattr(usuario, "id_tipo_usuario", None),
             "nombres": usuario.nombres,
             "apellidos": usuario.apellidos,
             "correo": usuario.correo,

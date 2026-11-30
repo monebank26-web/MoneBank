@@ -19,6 +19,7 @@ htmlcov/
 Frontend/node_modules/
 Frontend/dist/
 Frontend/build/
+Frontend/.env
 
 # =========================
 # IDE
@@ -36,3 +37,13 @@ Thumbs.db
 # Logs
 # =========================
 *.log
+
+# =========================
+# Archivos comprimidos
+# =========================
+*.zip
+
+# =========================
+# Backups
+# =========================
+*.backup

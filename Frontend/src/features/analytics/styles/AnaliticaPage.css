@@ -9,7 +9,11 @@
 .an-tabs button{background:none;border:0;color:var(--muted);padding:8px 14px;cursor:pointer;font:inherit;font-size:.82rem}
 .an-tabs button[aria-selected=true]{background:var(--soft);color:var(--gold)}
 .an-range{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--muted)}
+.an-range__fechas{display:flex;align-items:center;gap:6px;min-width:0}
+.an-range__acciones{display:flex;flex-wrap:wrap;gap:8px}
 .an-range input,.an-table-head input{background:var(--card);border:1px solid var(--line);border-radius:8px;color:var(--txt);padding:7px 10px;font:inherit;font-size:.82rem}
+.an-range__fechas input[type="date"]{flex:0 1 132px;width:132px;min-width:120px}
+.an-range__conector{flex-shrink:0;color:var(--muted)}
 .an-btn{background:var(--soft);color:var(--gold);border:1px solid var(--line);border-radius:8px;padding:8px 14px;cursor:pointer;font:inherit;font-size:.82rem}
 .an-btn--ghost{background:none;color:var(--muted)}
 .an-tabs button:focus-visible,.an-btn:focus-visible,.an-page input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
@@ -40,3 +44,4 @@
 .an-donut-chart{flex:1 1 55%;min-width:0}
 .an-cats--aside{flex:1 1 45%;justify-content:center}
 @media (max-width:520px){.an-donut-row{flex-direction:column}}
+@media (max-width:400px){.an-controls,.an-range{width:100%}.an-range{flex-direction:column;align-items:stretch}.an-range__fechas{flex-direction:column;align-items:stretch;width:100%;gap:8px}.an-range__fechas input[type="date"]{flex:1 1 auto;width:100%;min-width:0}.an-range__conector{display:none}.an-range__acciones{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.an-range__acciones .an-btn{width:100%}.an-range__acciones .an-btn:last-child{grid-column:1/-1}}

@@ -13,6 +13,7 @@ export const ROUTES = {
   HOME: '/',
   LOGIN: '/login',
   REGISTER: '/register',
+  RECUPERAR: '/recuperar',
   DASHBOARD: '/dashboard',
   CHAT: '/chat',
   METAS: '/metas',
@@ -31,6 +32,12 @@ export const ROLES = {
   PADRE: 'padre',
   HIJO: 'hijo',
   NORMAL: 'normal',
+};
+
+export const TIPOS_USUARIO = {
+  PADRE: 1,
+  HIJO: 2,
+  INDEPENDIENTE: 3,
 };
 
 export const CORREO_ADMIN = 'admin@monebank.com';

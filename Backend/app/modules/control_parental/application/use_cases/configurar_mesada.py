@@ -14,8 +14,9 @@ class ConfigurarMesada:
         if not self.repository.permiso_activo(vinculo.id_control, "ASIGNAR_MESADA"):
             raise PermissionError("El permiso de asignar mesada está desactivado")
 
-        if self.repository.obtener_activa(vinculo.id_control):
-            raise ValueError("El hijo ya tiene una mesada activa")
+        mesada_existente = self.repository.obtener_por_control(vinculo.id_control)
+        if mesada_existente and mesada_existente.estado in {"ACTIVA", "PAUSADA"}:
+            raise ValueError("El hijo ya tiene una mesada activa o pausada")
 
         cuenta_padre, cuenta_hijo = self.repository.obtener_cuentas(id_padre, id_hijo)
         if not cuenta_padre or not cuenta_hijo:

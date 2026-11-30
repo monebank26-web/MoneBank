@@ -1,8 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
+import { Icon } from '@iconify/react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../core/context/AuthContext';
-import { ROUTES, ROLES } from '../../core/constants';
-import { controlParentalService } from '../../features/controlParental/services/controlParentalServices';
+import { ROUTES, TIPOS_USUARIO } from '../../core/constants';
+import { esAdministrador } from '../../core/utils/permisos';
+import { useEstadoControlParental } from '../../features/controlParental/hooks/useEstadoControlParental';
 
 import logoMonebank from '../assets/logo-monebank.png';
 import './MainLayout.css';
@@ -14,40 +16,17 @@ const MainLayout = ({ children }) => {
 
   const [menuOpen, setMenuOpen] = useState(false);
   const [analiticaAbierta, setAnaliticaAbierta] = useState(false);
-  const [relacionesParentales, setRelacionesParentales] = useState([]);
+  const { estado: estadoParental } = useEstadoControlParental();
 
-  const esAdmin = user?.rol === ROLES.ADMIN;
+  const esAdmin = esAdministrador(user);
 
-  useEffect(() => {
-    const cargarRelacionesParentales = async () => {
-      if (!user || esAdmin) {
-        setRelacionesParentales([]);
-        return;
-      }
-
-      try {
-        const relaciones = await controlParentalService.obtenerVinculaciones();
-        setRelacionesParentales(
-          Array.isArray(relaciones) ? relaciones : []
-        );
-      } catch (error) {
-        console.error(
-          'No se pudieron cargar las relaciones parentales:',
-          error
-        );
-        setRelacionesParentales([]);
-      }
-    };
-
-    cargarRelacionesParentales();
-  }, [user, esAdmin]);
-
-  const esHijoVinculado = relacionesParentales.some(
-    (relacion) =>
-      Number(relacion.id_usuario_dependiente) === Number(user?.id)
-  );
-
-  const puedeVerControlParental = !esAdmin && !esHijoVinculado;
+  // La visibilidad la decide el backend según el tipo real y los vínculos
+  // activos. Mientras carga se usa el tipo de la sesión como referencia.
+  const puedeVerControlParental = esAdmin
+    ? false
+    : estadoParental
+      ? estadoParental.puede_ver_control_parental
+      : Number(user?.id_tipo_usuario) !== TIPOS_USUARIO.HIJO;
 
   const handleLogout = () => {
     logout();
@@ -58,33 +37,25 @@ const MainLayout = ({ children }) => {
     navigate(ROUTES.HOME);
   };
 
-
   const elementosNav = [
-    { to: ROUTES.DASHBOARD, label: 'Inicio', icono: '⊞', visible: true },
-    { to: ROUTES.CHAT, label: 'Asesor IA', icono: '◈', visible: !esAdmin },
-    { to: ROUTES.METAS, label: 'Metas', icono: '◆', visible: !esAdmin },
-    { to: ROUTES.LIMITES, label: 'Límites', icono: '▲', visible: !esAdmin },
-    { to: ROUTES.TRANSACCIONES, label: 'Movimientos', icono: '↕', visible: !esAdmin },
+    { to: ROUTES.DASHBOARD, label: 'Inicio', icono: <Icon icon="mdi:view-grid-outline" />, visible: !esAdmin },
+    { to: ROUTES.CHAT, label: 'Asesor IA', icono: <Icon icon="mdi:creation" />, visible: !esAdmin },
+    { to: ROUTES.METAS, label: 'Metas', icono: <Icon icon="mdi:flag-outline" />, visible: !esAdmin },
+    { to: ROUTES.LIMITES, label: 'Límites', icono: <Icon icon="mdi:tune-variant" />, visible: !esAdmin },
+    { to: ROUTES.TRANSACCIONES, label: 'Movimientos', icono: <Icon icon="mdi:receipt-text-outline" />, visible: !esAdmin },
     {
       to: ROUTES.CONTROL_PARENTAL,
       label: 'Control parental',
-      icono: '𖥤',
+      icono: <Icon icon="mdi:human-male-child" />,
       visible: puedeVerControlParental,
     },
     {
       to: ROUTES.ADMIN,
-      label: 'Administrador',
-      icono: '👑',
+      label: 'Usuarios',
+      icono: <Icon icon="mdi:shield-account-outline" />,
       visible: esAdmin,
     },
-    {
-      to: ROUTES.PERFIL,
-      label: 'Mi perfil',
-      icono: '⚙',
-      visible: true,
-    },
   ].filter((elemento) => elemento.visible);
-
   const submenuAnalitica = [
     { to: ROUTES.GRAFICAS, label: 'Gráficas' },
     { to: ROUTES.RESUMEN_SEMANAL, label: 'Resumen semanal' },
@@ -100,7 +71,6 @@ const MainLayout = ({ children }) => {
 
   return (
     <div className="raiz-estructura">
-      {/* Sidebar */}
       <aside className={`barra-lateral ${menuOpen ? 'barra-lateral--abierta' : ''}`}>
         <button
           className="marca-barra-lateral marca-barra-lateral--clickeable"
@@ -138,14 +108,14 @@ const MainLayout = ({ children }) => {
                 onClick={() => setAnaliticaAbierta(!analiticaAbierta)}
                 aria-expanded={analiticaAbierta}
               >
-                <span className="icono-navegacion">▦</span>
+                <span className="icono-navegacion"><Icon icon="mdi:chart-line" /></span>
                 <span className="etiqueta-navegacion">Analítica</span>
                 <span
                   className={`caret-submenu ${
                     analiticaAbierta ? 'caret-submenu--abierta' : ''
                   }`}
                 >
-                  ▾
+                  <Icon icon="mdi:chevron-down" />
                 </span>
               </button>
 
@@ -171,6 +141,21 @@ const MainLayout = ({ children }) => {
               )}
             </div>
           )}
+
+          <NavLink
+            to={ROUTES.PERFIL}
+            className={({ isActive }) =>
+              `elemento-navegacion ${
+                isActive ? 'elemento-navegacion--activo' : ''
+              }`
+            }
+            onClick={() => setMenuOpen(false)}
+          >
+            <span className="icono-navegacion">
+              <Icon icon="mdi:account-cog-outline" />
+            </span>
+            <span className="etiqueta-navegacion">Mi perfil</span>
+          </NavLink>
         </nav>
 
         <div className="pie-barra-lateral">

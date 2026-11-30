@@ -15,8 +15,18 @@ class EjecucionMesada:
             raise ValueError("Saldo insuficiente para ejecutar la mesada")
 
     @staticmethod
-    def periodo(fecha: date) -> str:
-        return fecha.isoformat()
+    def periodo(fecha: date, frecuencia: str = "DIARIA") -> str:
+        if frecuencia == "DIARIA":
+            return fecha.isoformat()
+        if frecuencia == "SEMANAL":
+            anio, semana, _ = fecha.isocalendar()
+            return f"{anio}-S{semana:02d}"
+        if frecuencia == "QUINCENAL":
+            quincena = 1 if fecha.day <= 15 else 2
+            return f"{fecha.year:04d}-{fecha.month:02d}-Q{quincena}"
+        if frecuencia == "MENSUAL":
+            return f"{fecha.year:04d}-{fecha.month:02d}"
+        raise ValueError("La frecuencia de la mesada no es válida")
 
     @staticmethod
     def siguiente_fecha(fecha: date, frecuencia: str) -> date:

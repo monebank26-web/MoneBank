@@ -1,8 +1,8 @@
 from app.core.security.PasswordHasher import PasswordHasher
-from app.core.security.roles import ROL_USUARIO, INDEPENDIENTE
+from app.core.security.roles import INDEPENDIENTE, ROL_USUARIO
 from app.modules.cuenta.domain.interface.cuenta_repository import CuentaRepository
 from app.modules.usuario.domain.interface.usuario_repository import UsuarioRepository
-from app.shared.exceptions.business_exceptions import EmailAlreadyExistsException
+from app.shared.exceptions.auth_errors import EmailAlreadyExistsException
 
 
 class CrearUsuario:
@@ -22,7 +22,11 @@ class CrearUsuario:
 
         usuario_data["estado"] = "ACTIVO"
         usuario_data["id_rol"] = ROL_USUARIO
-        usuario_data["id_tipo_usuario"] = INDEPENDIENTE
+        usuario_data["id_tipo_usuario"] = (
+            usuario_data.get("id_tipo_usuario") or INDEPENDIENTE
+        )
+        usuario_data.pop("es_menor", None)
+        usuario_data.pop("consentimiento_tutor", None)
 
         usuario = self.repository.create(usuario_data)
 

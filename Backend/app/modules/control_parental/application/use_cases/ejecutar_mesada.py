@@ -1,6 +1,6 @@
 from datetime import date
 
-from app.core.utils.fechas import hoy_colombia
+from app.shared.utils.fechas import hoy_colombia
 
 from app.modules.control_parental.domain.entity.ejecucion_mesada import (
     EjecucionMesada,
@@ -50,9 +50,22 @@ class EjecutarMesada:
                 "No existe una mesada activa para este hijo"
             )
 
-        # Validar que no se haya ejecutado en el período
+        if fecha_ejecucion > hoy_colombia():
+            raise ValueError(
+                "No se puede ejecutar una mesada en una fecha futura"
+            )
+
+        if (
+            mesada.proxima_ejecucion
+            and fecha_ejecucion < mesada.proxima_ejecucion
+        ):
+            raise ValueError(
+                "La mesada todavía no puede ejecutarse en este período"
+            )
+
         periodo = EjecucionMesada.periodo(
-            fecha_ejecucion
+            fecha_ejecucion,
+            mesada.frecuencia,
         )
 
         ejecucion_existente = (

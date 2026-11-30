@@ -386,6 +386,11 @@
   cursor: pointer;
 }
 
+.cp-permissions-note {
+  margin-top: 16px;
+  font-size: 12px;
+}
+
 .cp-transactions {
   display: grid;
   overflow: hidden;

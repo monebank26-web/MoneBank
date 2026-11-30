@@ -2,21 +2,24 @@ from app.modules.transaccion.domain.entity.trans_entity import Transaccion
 from app.modules.transaccion.domain.interface.trans_repository import (
     TransaccionRepository
 )
-from app.shared.exceptions.business_exceptions import (
+from app.shared.exceptions.transaccion_errors import (
+    TransaccionNoEditable,
+    TransaccionesNoEncontrado,
+)
+from app.shared.exceptions.common import (
     CategoriaInvalida,
     CuentaNoEncontrada,
     CuentaNoPerteneceAlUsuario,
     MontoInvalido,
     SaldoInsuficiente,
-    TransaccionNoEditable,
-    TransaccionesNoEncontrado,
 )
 
 
 class ActualizarTransaccion:
 
-    def __init__(self, repository: TransaccionRepository):
+    def __init__(self, repository: TransaccionRepository, solicitudes_gasto=None):
         self.repository = repository
+        self.solicitudes_gasto = solicitudes_gasto
 
     def execute(self, id_transaccion, datos, id_usuario):
 
@@ -24,6 +27,16 @@ class ActualizarTransaccion:
 
         if not transaccion:
             raise TransaccionesNoEncontrado()
+
+        if (
+            self.solicitudes_gasto
+            and self.solicitudes_gasto.existe_solicitud_aprobada(
+                id_transaccion
+            )
+        ):
+            raise TransaccionNoEditable(
+                "No se puede editar una transacción aprobada por control parental"
+            )
 
         cuenta = self.repository.get_cuenta(transaccion.id_cuenta)
 
