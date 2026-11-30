@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "1f9c2e6a-3b4c-4d5e-8f9a-0b1c2d3e4f56",
     "name": "MoneBank API",
-    "description": "Colección completa de MoneBank. Los endpoints protegidos usan la variable {{token}}, que se llena automáticamente al ejecutar el login.",
+    "description": "Colección completa de la API MoneBank.\n\nBase URL por defecto: http://localhost:8000 (variable {{baseUrl}}).\n\nAutenticación: ejecuta POST /auth/login y copia manualmente el valor access_token de la respuesta a la variable de colección token. Si el login corresponde a un administrador, copia el mismo valor a token_admin; los 5 endpoints exclusivos de administrador usan Bearer {{token_admin}}. El resto de endpoints protegidos usan Bearer {{token}}. No hay scripts automáticos de captura: las variables se rellenan a mano.\n\nTope monetario soportado: 9999999999.99 COP por valor Numeric(12,2). Usa montos con máximo 2 decimales y fechas en formato YYYY-MM-DD.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "item": [
@@ -32,21 +32,6 @@
       "item": [
         {
           "name": "Login de usuario",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "const json = pm.response.json();",
-                  "if (json.success) {",
-                  "    pm.collectionVariables.set('token', json.token);",
-                  "    pm.collectionVariables.set('id_usuario', String(json.usuario.id_usuario));",
-                  "}"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
           "request": {
             "method": "POST",
             "header": [
@@ -57,22 +42,27 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"correo\": \"bryan@gmail.com\",\n  \"contrasena\": \"1234\"\n}"
+              "raw": "{\n  \"correo\": \"correo@example.com\",\n  \"contrasena\": \"ClaveSegura123!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
-              "raw": "{{baseUrl}}/usuarios/login",
+              "raw": "{{baseUrl}}/auth/login",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "usuarios",
+                "auth",
                 "login"
               ]
             }
           }
         },
         {
-          "name": "Registro de usuario",
+          "name": "Solicitar recuperación de contraseña",
           "request": {
             "method": "POST",
             "header": [
@@ -83,16 +73,89 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombres\": \"Maria\",\n  \"apellidos\": \"Calderon\",\n  \"correo\": \"maria@monebank.com\",\n  \"contrasena\": \"ClaveSegura123!\"\n}"
+              "raw": "{\n  \"correo\": \"correo@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
-              "raw": "{{baseUrl}}/usuarios/",
+              "raw": "{{baseUrl}}/auth/password-recovery/request",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "usuarios",
-                ""
+                "auth",
+                "password-recovery",
+                "request"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cambiar contraseña",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"contrasena_actual\": \"ClaveSegura123!\",\n  \"contrasena_nueva\": \"NuevaClaveSegura456!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/cambiar-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "cambiar-password"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Confirmar recuperación de contraseña",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo\": \"correo@example.com\",\n  \"codigo\": \"{{codigo}}\",\n  \"nueva_contrasena\": \"NuevaClaveSegura456!\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/auth/password-recovery/confirm",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auth",
+                "password-recovery",
+                "confirm"
               ]
             }
           }
@@ -103,15 +166,24 @@
       "name": "Usuarios",
       "item": [
         {
-          "name": "Obtener todos los usuarios (admin)",
+          "name": "Crear usuario",
           "request": {
-            "method": "GET",
+            "method": "POST",
             "header": [
               {
-                "key": "Authorization",
-                "value": "Bearer {{token}}"
+                "key": "Content-Type",
+                "value": "application/json"
               }
             ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombres\": \"María\",\n  \"apellidos\": \"Pérez\",\n  \"correo\": \"maria@example.com\",\n  \"contrasena\": \"ClaveSegura123!\",\n  \"id_tipo_usuario\": 3\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
             "url": {
               "raw": "{{baseUrl}}/usuarios/",
               "host": [
@@ -120,6 +192,50 @@
               "path": [
                 "usuarios",
                 ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar usuarios (admin)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/?buscar=María&estado=ACTIVO&id_rol=1&pagina=1&por_pagina=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                ""
+              ],
+              "query": [
+                {
+                  "key": "buscar",
+                  "value": "María"
+                },
+                {
+                  "key": "estado",
+                  "value": "ACTIVO"
+                },
+                {
+                  "key": "id_rol",
+                  "value": "1"
+                },
+                {
+                  "key": "pagina",
+                  "value": "1"
+                },
+                {
+                  "key": "por_pagina",
+                  "value": "10"
+                }
               ]
             }
           }
@@ -162,7 +278,12 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombres\": \"brayan\",\n  \"apellidos\": \"reyes\",\n  \"correo\": \"bryan@gmail.com\",\n  \"contrasena\": \"ClaveSegura123!\"\n}"
+              "raw": "{\n  \"nombres\": \"María\",\n  \"apellidos\": \"Pérez Actualizado\",\n  \"correo\": \"maria@example.com\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseUrl}}/usuarios/{{id_usuario}}",
@@ -183,7 +304,7 @@
             "header": [
               {
                 "key": "Authorization",
-                "value": "Bearer {{token}}"
+                "value": "Bearer {{token_admin}}"
               }
             ],
             "url": {
@@ -194,6 +315,88 @@
               "path": [
                 "usuarios",
                 "{{id_usuario}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Bloquear usuario (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"motivo\": \"Intentos fallidos de inicio de sesión\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{id_usuario}}/bloquear",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{id_usuario}}",
+                "bloquear"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Desbloquear usuario (admin)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{id_usuario}}/desbloquear",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{id_usuario}}",
+                "desbloquear"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Restablecer contraseña de usuario (admin)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token_admin}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/usuarios/{{id_usuario}}/restablecer-password",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "usuarios",
+                "{{id_usuario}}",
+                "restablecer-password"
               ]
             }
           }
@@ -219,7 +422,12 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"saldo\": 100000,\n  \"estado\": \"ACTIVA\",\n  \"id_usuario\": {{id_usuario}}\n}"
+              "raw": "{\n  \"saldo\": 100000.00,\n  \"estado\": \"ACTIVO\",\n  \"id_usuario\": {{id_usuario}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseUrl}}/cuentas/",
@@ -234,7 +442,7 @@
           }
         },
         {
-          "name": "Obtener todas las cuentas",
+          "name": "Listar cuentas",
           "request": {
             "method": "GET",
             "header": [
@@ -244,13 +452,19 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/cuentas/",
+              "raw": "{{baseUrl}}/cuentas/?usuario_id={{id_usuario}}",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "cuentas",
                 ""
+              ],
+              "query": [
+                {
+                  "key": "usuario_id",
+                  "value": "{{id_usuario}}"
+                }
               ]
             }
           }
@@ -276,14 +490,71 @@
               ]
             }
           }
+        },
+        {
+          "name": "Actualizar cuenta",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"saldo\": 150000.50,\n  \"estado\": \"ACTIVO\",\n  \"id_usuario\": {{id_usuario}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/cuentas/{{id_cuenta}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cuentas",
+                "{{id_cuenta}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Eliminar cuenta",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/cuentas/{{id_cuenta}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "cuentas",
+                "{{id_cuenta}}"
+              ]
+            }
+          }
         }
       ]
     },
     {
-      "name": "Ahorros",
+      "name": "Transacciones",
       "item": [
         {
-          "name": "Crear ahorro",
+          "name": "Registrar gasto",
           "request": {
             "method": "POST",
             "header": [
@@ -298,22 +569,432 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Vacaciones\",\n  \"monto_objetivo\": 2000000,\n  \"saldo_inicial\": 0,\n  \"ahorro_automatico\": false,\n  \"estado\": \"ACTIVO\",\n  \"id_tipo_ahorro\": 1,\n  \"id_categoria\": 1,\n  \"id_cuenta\": {{id_cuenta}}\n}"
+              "raw": "{\n  \"monto\": 25000.00,\n  \"fecha\": \"2026-11-30T10:30:00\",\n  \"id_cuenta\": {{id_cuenta}},\n  \"id_categoria\": {{id_categoria}},\n  \"descripcion\": \"Compra en supermercado\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
-              "raw": "{{baseUrl}}/ahorros/",
+              "raw": "{{baseUrl}}/transacciones/gastos",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
-                "ahorros",
-                ""
+                "transacciones",
+                "gastos"
               ]
             }
           }
         },
         {
-          "name": "Obtener todos los ahorros",
+          "name": "Registrar ingreso",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 1500000.00,\n  \"fecha\": \"2026-11-30T09:00:00\",\n  \"id_cuenta\": {{id_cuenta}},\n  \"id_categoria\": {{id_categoria}},\n  \"descripcion\": \"Pago de nómina\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transacciones/ingresos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transacciones",
+                "ingresos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener historial de transacciones",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/transacciones/historial?pagina=1&por_pagina=10&ordenar_por=fecha&orden=desc&fecha_inicio=2026-11-01&fecha_fin=2026-11-30&monto_min=1000&monto_max=500000&busqueda=Mercado&id_tipo_transaccion={{id_tipo_transaccion}}&id_categoria={{id_categoria}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transacciones",
+                "historial"
+              ],
+              "query": [
+                {
+                  "key": "pagina",
+                  "value": "1"
+                },
+                {
+                  "key": "por_pagina",
+                  "value": "10"
+                },
+                {
+                  "key": "ordenar_por",
+                  "value": "fecha"
+                },
+                {
+                  "key": "orden",
+                  "value": "desc"
+                },
+                {
+                  "key": "fecha_inicio",
+                  "value": "2026-11-01"
+                },
+                {
+                  "key": "fecha_fin",
+                  "value": "2026-11-30"
+                },
+                {
+                  "key": "monto_min",
+                  "value": "1000"
+                },
+                {
+                  "key": "monto_max",
+                  "value": "500000"
+                },
+                {
+                  "key": "busqueda",
+                  "value": "Mercado"
+                },
+                {
+                  "key": "id_tipo_transaccion",
+                  "value": "{{id_tipo_transaccion}}"
+                },
+                {
+                  "key": "id_categoria",
+                  "value": "{{id_categoria}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Registrar abono a ahorro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 100000.00,\n  \"fecha\": \"2026-11-30T11:00:00\",\n  \"id_cuenta\": {{id_cuenta}},\n  \"id_ahorro\": {{id_ahorro}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transacciones/ahorros",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transacciones",
+                "ahorros"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar categorías",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/transacciones/categorias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transacciones",
+                "categorias"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener transacción por id",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/transacciones/{{id_transaccion}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transacciones",
+                "{{id_transaccion}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Actualizar transacción",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 30000.00,\n  \"descripcion\": \"Compra corregida\",\n  \"id_categoria\": {{id_categoria}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/transacciones/{{id_transaccion}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transacciones",
+                "{{id_transaccion}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Ahorros",
+      "item": [
+        {
+          "name": "Crear meta de ahorro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Viaje a la playa\",\n  \"monto_objetivo\": 2000000.00,\n  \"saldo_inicial\": 100000.00,\n  \"fecha_objetivo\": \"2027-06-30\",\n  \"id_categoria\": {{id_categoria}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ahorros/metas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ahorros",
+                "metas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar metas de ahorro",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ahorros/metas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ahorros",
+                "metas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Resumen global de metas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ahorros/metas/resumen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ahorros",
+                "metas",
+                "resumen"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener progreso de ahorro",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ahorros/{{id_ahorro}}/progreso",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ahorros",
+                "{{id_ahorro}}",
+                "progreso"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Crear límite de ahorro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Presupuesto de alimentación\",\n  \"monto_limite\": 400000.00,\n  \"periodo\": \"MENSUAL\",\n  \"id_categoria\": {{id_categoria}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/ahorros/limites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ahorros",
+                "limites"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar límites de ahorro",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ahorros/limites",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ahorros",
+                "limites"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Alertas de presupuesto",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/ahorros/limites/alertas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "ahorros",
+                "limites",
+                "alertas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar ahorros",
           "request": {
             "method": "GET",
             "header": [
@@ -372,7 +1053,12 @@
             ],
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"nombre\": \"Vacaciones 2026\",\n  \"monto_objetivo\": 2500000,\n  \"saldo_inicial\": 100000,\n  \"ahorro_automatico\": true,\n  \"estado\": \"ACTIVO\",\n  \"id_tipo_ahorro\": 1,\n  \"id_categoria\": 1,\n  \"id_cuenta\": {{id_cuenta}}\n}"
+              "raw": "{\n  \"nombre\": \"Viaje a la playa 2027\",\n  \"monto_objetivo\": 2500000.00,\n  \"saldo_inicial\": 200000.00,\n  \"fecha_objetivo\": \"2027-07-31\",\n  \"ahorro_automatico\": true,\n  \"estado\": \"ACTIVO\",\n  \"id_tipo_ahorro\": 1,\n  \"id_categoria\": {{id_categoria}},\n  \"id_cuenta\": {{id_cuenta}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
             },
             "url": {
               "raw": "{{baseUrl}}/ahorros/{{id_ahorro}}",
@@ -411,10 +1097,10 @@
       ]
     },
     {
-      "name": "Transacciones",
+      "name": "Analítica",
       "item": [
         {
-          "name": "Obtener transacciones del usuario",
+          "name": "Obtener consejo de IA para transacción",
           "request": {
             "method": "GET",
             "header": [
@@ -424,13 +1110,1241 @@
               }
             ],
             "url": {
-              "raw": "{{baseUrl}}/transacciones/",
+              "raw": "{{baseUrl}}/analitica/transacciones/{{id_transaccion}}/consejo",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
+                "analitica",
                 "transacciones",
+                "{{id_transaccion}}",
+                "consejo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener consejo previo a gasto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 75000.00,\n  \"id_categoria\": {{id_categoria}}\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/analitica/consejo-previo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analitica",
+                "consejo-previo"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener gráficas",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/analitica/graficas?periodo={{periodo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analitica",
+                "graficas"
+              ],
+              "query": [
+                {
+                  "key": "periodo",
+                  "value": "{{periodo}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Resumen semanal",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/analitica/resumen-semanal?fecha_inicio=2026-11-23&fecha_fin=2026-11-30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analitica",
+                "resumen-semanal"
+              ],
+              "query": [
+                {
+                  "key": "fecha_inicio",
+                  "value": "2026-11-23"
+                },
+                {
+                  "key": "fecha_fin",
+                  "value": "2026-11-30"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Generar reporte",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/analitica/reportes?periodo={{periodo}}&fecha_inicio=2026-11-01&fecha_fin=2026-11-30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analitica",
+                "reportes"
+              ],
+              "query": [
+                {
+                  "key": "periodo",
+                  "value": "{{periodo}}"
+                },
+                {
+                  "key": "fecha_inicio",
+                  "value": "2026-11-01"
+                },
+                {
+                  "key": "fecha_fin",
+                  "value": "2026-11-30"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Descargar reporte PDF",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/analitica/reportes/pdf?periodo={{periodo}}&fecha_inicio=2026-11-01&fecha_fin=2026-11-30",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "analitica",
+                "reportes",
+                "pdf"
+              ],
+              "query": [
+                {
+                  "key": "periodo",
+                  "value": "{{periodo}}"
+                },
+                {
+                  "key": "fecha_inicio",
+                  "value": "2026-11-01"
+                },
+                {
+                  "key": "fecha_fin",
+                  "value": "2026-11-30"
+                }
+              ]
+            },
+            "options": {
+              "response": {
+                "saveResponse": true
+              }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Programación de ahorro",
+      "item": [
+        {
+          "name": "Crear programación de ahorro",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"id_ahorro\": {{id_ahorro}},\n  \"monto_periodico\": 100000.00,\n  \"fecha_cobro\": \"2026-12-01\",\n  \"frecuencia\": \"MENSUAL\",\n  \"fecha_fin\": \"2027-12-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/programacion-ahorro/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "programacion-ahorro",
                 ""
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cambiar estado de programación",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"PAUSADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/programacion-ahorro/estado/{{id_programacion_ahorro}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "programacion-ahorro",
+                "estado",
+                "{{id_programacion_ahorro}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Modificar programación de ahorro",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto_periodico\": 150000.00,\n  \"frecuencia\": \"SEMANAL\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/programacion-ahorro/{{id_programacion_ahorro}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "programacion-ahorro",
+                "{{id_programacion_ahorro}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar programaciones de ahorro",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/programacion-ahorro/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "programacion-ahorro",
+                ""
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chat IA",
+      "item": [
+        {
+          "name": "Enviar mensaje al chat IA",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mensaje\": \"¿Cómo puedo ahorrar más este mes?\",\n  \"historial\": [\n    {\n      \"rol\": \"user\",\n      \"texto\": \"Hola, quiero mejorar mis finanzas\"\n    },\n    {\n      \"rol\": \"model\",\n      \"texto\": \"Claro, revisemos tus gastos y metas de ahorro.\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/chat-ia/mensaje",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "chat-ia",
+                "mensaje"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Control parental - Vinculación",
+      "item": [
+        {
+          "name": "Solicitar vinculación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo_hijo\": \"{{correo_hijo}}\",\n  \"nombre_hijo\": \"Ana Pérez\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/vinculaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "vinculaciones"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Confirmar vinculación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{codigo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/vinculaciones/confirmar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "vinculaciones",
+                "confirmar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener estado de control parental",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "estado"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar vinculaciones",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/vinculaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "vinculaciones"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Solicitar desvinculación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"correo_padre\": \"{{correo_padre}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/desvinculaciones",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "desvinculaciones"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Confirmar desvinculación",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"codigo\": \"{{codigo}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/desvinculaciones/confirmar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "desvinculaciones",
+                "confirmar"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Control parental - Dashboard",
+      "item": [
+        {
+          "name": "Listar hijos",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/dashboard/hijos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "dashboard",
+                "hijos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener resumen del hijo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/dashboard/hijos/{{id_hijo}}/resumen",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "dashboard",
+                "hijos",
+                "{{id_hijo}}",
+                "resumen"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener transacciones del hijo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/dashboard/hijos/{{id_hijo}}/transacciones?limite=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "dashboard",
+                "hijos",
+                "{{id_hijo}}",
+                "transacciones"
+              ],
+              "query": [
+                {
+                  "key": "limite",
+                  "value": "20"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener permisos del hijo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/dashboard/hijos/{{id_hijo}}/permisos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "dashboard",
+                "hijos",
+                "{{id_hijo}}",
+                "permisos"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Actualizar permisos del hijo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"permisos\": {\n    \"CONSULTAR_PERFIL\": true,\n    \"CONSULTAR_SALDO\": true,\n    \"CONSULTAR_TRANSACCIONES\": true,\n    \"CONSULTAR_AHORROS\": true\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/dashboard/hijos/{{id_hijo}}/permisos",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "dashboard",
+                "hijos",
+                "{{id_hijo}}",
+                "permisos"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Control parental - Mesadas",
+      "item": [
+        {
+          "name": "Crear mesada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 200000.00,\n  \"frecuencia\": \"MENSUAL\",\n  \"fecha_inicio\": \"2026-12-01\",\n  \"fecha_fin\": \"2027-12-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/dashboard/hijos/{{id_hijo}}/mesada",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "dashboard",
+                "hijos",
+                "{{id_hijo}}",
+                "mesada"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener mesada",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/dashboard/hijos/{{id_hijo}}/mesada",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "dashboard",
+                "hijos",
+                "{{id_hijo}}",
+                "mesada"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ejecutar mesada",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/dashboard/hijos/{{id_hijo}}/mesada/ejecutar?fecha={{fecha}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "dashboard",
+                "hijos",
+                "{{id_hijo}}",
+                "mesada",
+                "ejecutar"
+              ],
+              "query": [
+                {
+                  "key": "fecha",
+                  "value": "{{fecha}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Actualizar mesada",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 250000.00,\n  \"frecuencia\": \"SEMANAL\",\n  \"fecha_inicio\": \"2026-12-01\",\n  \"fecha_fin\": \"2027-12-01\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/dashboard/hijos/{{id_hijo}}/mesada",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "dashboard",
+                "hijos",
+                "{{id_hijo}}",
+                "mesada"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cancelar mesada",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/dashboard/hijos/{{id_hijo}}/mesada",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "dashboard",
+                "hijos",
+                "{{id_hijo}}",
+                "mesada"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cambiar estado de mesada",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"estado\": \"PAUSADA\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/dashboard/hijos/{{id_hijo}}/mesada/estado",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "dashboard",
+                "hijos",
+                "{{id_hijo}}",
+                "mesada",
+                "estado"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Control parental - Solicitudes de gasto",
+      "item": [
+        {
+          "name": "Crear solicitud de gasto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 50000.00,\n  \"id_cuenta\": {{id_cuenta}},\n  \"id_categoria\": {{id_categoria}},\n  \"descripcion\": \"Compra de material escolar\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/solicitudes-gasto",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "solicitudes-gasto"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Listar solicitudes pendientes",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/solicitudes-gasto/pendientes?id_dependiente={{id_hijo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "solicitudes-gasto",
+                "pendientes"
+              ],
+              "query": [
+                {
+                  "key": "id_dependiente",
+                  "value": "{{id_hijo}}"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Historial de solicitudes de gasto",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/solicitudes-gasto/historial?id_dependiente={{id_hijo}}&estado=APROBADA",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "solicitudes-gasto",
+                "historial"
+              ],
+              "query": [
+                {
+                  "key": "id_dependiente",
+                  "value": "{{id_hijo}}"
+                },
+                {
+                  "key": "estado",
+                  "value": "APROBADA"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Aprobar solicitud de gasto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/solicitudes-gasto/{{id_solicitud}}/aprobar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "solicitudes-gasto",
+                "{{id_solicitud}}",
+                "aprobar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Rechazar solicitud de gasto",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/solicitudes-gasto/{{id_solicitud}}/rechazar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "solicitudes-gasto",
+                "{{id_solicitud}}",
+                "rechazar"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener solicitud de gasto",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/solicitudes-gasto/{{id_solicitud}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "solicitudes-gasto",
+                "{{id_solicitud}}"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Control parental - Límites y alertas",
+      "item": [
+        {
+          "name": "Obtener alertas parentales",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/dashboard/alertas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "dashboard",
+                "alertas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener alertas del hijo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/dashboard/hijos/{{id_hijo}}/alertas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "dashboard",
+                "hijos",
+                "{{id_hijo}}",
+                "alertas"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Obtener límite del hijo",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/hijos/{{id_hijo}}/limite",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "hijos",
+                "{{id_hijo}}",
+                "limite"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Configurar límite del hijo",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"limite_semanal\": 100000.00,\n  \"limite_mensual\": 400000.00,\n  \"accion_exceso\": \"REQUIERE_APROBACION\",\n  \"estado\": \"ACTIVO\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            },
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/hijos/{{id_hijo}}/limite",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "hijos",
+                "{{id_hijo}}",
+                "limite"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Control parental - Dependiente",
+      "item": [
+        {
+          "name": "Obtener panel del dependiente",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/dependiente/panel",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "dependiente",
+                "panel"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Cancelar solicitud de gasto propia",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/control-parental/dependiente/solicitudes-gasto/{{id_solicitud}}/cancelar",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "control-parental",
+                "dependiente",
+                "solicitudes-gasto",
+                "{{id_solicitud}}",
+                "cancelar"
               ]
             }
           }
@@ -450,18 +2364,93 @@
       "type": "string"
     },
     {
-      "key": "id_usuario",
+      "key": "token_admin",
       "value": "",
+      "type": "string"
+    },
+    {
+      "key": "id_usuario",
+      "value": "1",
       "type": "string"
     },
     {
       "key": "id_cuenta",
-      "value": "",
+      "value": "1",
       "type": "string"
     },
     {
       "key": "id_ahorro",
-      "value": "",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_transaccion",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_programacion_ahorro",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_hijo",
+      "value": "2",
+      "type": "string"
+    },
+    {
+      "key": "id_solicitud",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_categoria",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_tipo_transaccion",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_control",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_mesada",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "id_limite",
+      "value": "1",
+      "type": "string"
+    },
+    {
+      "key": "correo_hijo",
+      "value": "hijo@example.com",
+      "type": "string"
+    },
+    {
+      "key": "correo_padre",
+      "value": "padre@example.com",
+      "type": "string"
+    },
+    {
+      "key": "codigo",
+      "value": "123456",
+      "type": "string"
+    },
+    {
+      "key": "fecha",
+      "value": "2026-11-30",
+      "type": "string"
+    },
+    {
+      "key": "periodo",
+      "value": "mensual",
       "type": "string"
     }
   ]

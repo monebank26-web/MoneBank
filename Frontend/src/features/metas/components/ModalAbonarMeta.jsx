@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Modal from '../../../shared/components/Modal';
 import { fechaLocalHoy } from '../../../core/utils/fechaLocal';
+import { MONTO_MAXIMO_COP, validarMonto } from '../../../core/utils/validarMonto';
 
 const formatMoney = (val) =>
   new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(Number(val) || 0);
@@ -23,8 +24,8 @@ const ModalAbonarMeta = ({ open, onClose, meta, onAbonar }) => {
   }, [open]);
 
   const handleSubmit = async () => {
-    const monto = parseFloat(form.monto);
-    if (!monto || monto <= 0) { setError('Ingresa un monto válido mayor a 0.'); return; }
+    const { valido, monto, mensaje } = validarMonto(form.monto);
+    if (!valido) { setError(mensaje); return; }
     if (!form.fecha) { setError('La fecha del abono es obligatoria.'); return; }
     const hoy = fechaHoy();
     if (form.fecha > hoy) { setError('La fecha del abono no puede ser en el futuro.'); return; }
@@ -66,8 +67,7 @@ const ModalAbonarMeta = ({ open, onClose, meta, onAbonar }) => {
             className="campo-entrada"
             type="number"
             placeholder="Ej: 50000"
-            min="1"
-            step="1000"
+            min="0.01" max={MONTO_MAXIMO_COP} step="0.01" inputMode="decimal"
             value={form.monto}
             onChange={(e) => setForm({ ...form, monto: e.target.value })}
             autoFocus
@@ -95,7 +95,7 @@ const ModalAbonarMeta = ({ open, onClose, meta, onAbonar }) => {
             onChange={(e) => setForm({ ...form, descripcion: e.target.value })}
           />
         </div>
-        {error && <p className="error-formulario">{error}</p>}
+        {error && <p className="error-formulario" role="alert">{error}</p>}
         <button className="boton-principal" onClick={handleSubmit} disabled={loading}>
           {loading ? 'Abonando...' : 'Confirmar abono'}
         </button>

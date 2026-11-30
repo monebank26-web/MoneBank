@@ -4,7 +4,7 @@ Sistema de billetera digital con enfoque formativo orientado a la gestión y com
 
 ---
 
-## 1️⃣ ¿Qué Problema Resuelve?
+## 1️⃣ ¿Qué problema resuelve?
 
 MoneBank es una billetera digital diseñada para jóvenes y personas sin experiencia financiera que necesitan aprender a gestionar su dinero. Muchas personas comienzan a manejar ingresos sin comprender el impacto real de sus decisiones, lo que genera hábitos financieros inadecuados.
 
@@ -12,7 +12,7 @@ El sistema permite simular la administración del dinero en un entorno controlad
 
 ---
 
-## 2️⃣ Usuarios Principales
+## 2️⃣ Usuarios principales
 
 1. **Usuario:** Registra ingresos, gastos y movimientos, consulta su historial y analiza el impacto de sus decisiones financieras.
 2. **Parental:** Supervisa y controla los movimientos financieros de usuarios menores a su cargo.
@@ -22,41 +22,39 @@ El sistema permite simular la administración del dinero en un entorno controlad
 
 ---
 
-## 3️⃣ Funcionalidades Principales
+## 3️⃣ Funcionalidades principales
 
-- [x] Registro e inicio de sesión mediante autenticación JWT.
-- [x] Gestión del perfil de usuario (datos personales, cambio de contraseña).
+- [x] Registro e inicio de sesión mediante autenticación JWT, recuperación y cambio de contraseña.
+- [x] Gestión del perfil de usuario (datos personales, apariencia y cambio de contraseña).
 - [x] Gestión de cuentas y saldo interno.
-- [x] Registro de ingresos y gastos.
-- [x] Historial de movimientos financieros, con filtros, paginación y detalle.
+- [x] Registro de ingresos, gastos y abonos a metas.
+- [x] Historial de movimientos con filtros, paginación, ordenamiento y detalle.
 - [x] Clasificación de movimientos por categorías.
-- [x] Evaluación previa del impacto financiero de un gasto mediante IA (consejo generado con Gemini).
-- [x] Dashboard con métricas, resumen de saldo, movimientos recientes y ahorros.
-- [x] Creación y administración de metas de ahorro (con seguimiento de progreso).
+- [x] Evaluación previa del impacto financiero de un gasto mediante IA (Gemini) y consejo financiero sobre movimientos registrados.
+- [x] Dashboard con métricas, saldo, movimientos recientes, gráfica de tendencias y ahorros.
+- [x] Creación y administración de metas de ahorro con seguimiento de progreso y aportes automáticos periódicos (scheduler).
 - [x] Límites de gasto por categoría y alertas de presupuesto.
-- [x] Administración de usuarios por parte del administrador (listar, editar, eliminar).
-- [x] Gestión de roles y permisos (administrador, usuario normal, padre, hijo).
-- [x] Validación y control de acceso según el tipo de usuario (rutas privadas por rol).
-- [~] Sistema de control parental para supervisión de cuentas dependientes (vinculación padre-hijo implementada en el frontend; el módulo backend `control_parental` aún no está implementado).
-- [~] Bolsillos / sub-cuentas de ahorro (funcional en el frontend, actualmente sobre `localStorage`; pendiente de integración con el backend).
-- [ ] Programación automática de aportes a metas de ahorro (módulo backend `programacion_ahorro` creado pero sin implementar).
-- [ ] Sistema de notificaciones (feature `notification` del frontend aún sin implementar).
+- [x] Control parental completo: vinculación padre-hijo, dashboard del menor, permisos, mesadas, solicitudes de gasto, límites y alertas.
+- [x] Asesor de chat con IA (Gemini).
+- [x] Administración de usuarios (listar, editar, bloquear, desbloquear, restablecer contraseña y eliminar).
+- [x] Analítica con gráficas, resumen semanal, reportes y exportación a PDF.
+- [x] Control de acceso por autenticación y rol: las rutas son privadas y `/admin` está restringido a administradores; la visibilidad de padre/hijo se resuelve en el menú y en el backend.
+- [x] Límite monetario de 9.999.999.999,99 COP en todos los campos de dinero, con alerta al superarlo y validación equivalente en la API.
+- [ ] Notificaciones: se contemplan para una posible versión futura (la carpeta `notification` del frontend está reservada).
 
-> Leyenda: `[x]` implementado, `[~]` parcialmente implementado / en progreso, `[ ]` pendiente.
+> Leyenda: `[x]` implementado, `[~]` parcial / en progreso, `[ ]` planeado para versiones futuras.
 
----
-
-## 4️⃣ Decisiones Iniciales
-
-### Metodología de Desarrollo
-
-**Elegimos:** Scrum
-
-**¿Por qué?**
-
-Permite desarrollar el proyecto de forma iterativa e incremental, facilitando la entrega continua de funcionalidades, la retroalimentación constante y la adaptación a nuevos requerimientos durante el desarrollo.
+El **rol (`id_rol`) es un dato privado**: lo asigna el servidor al registrar al usuario, no es editable por API (ni siquiera por un administrador) y se revalida contra la base de datos en cada petición. El frontend solo lo muestra lectura.
 
 ---
+
+## 4️⃣ Decisiones iniciales
+
+### Metodología de desarrollo
+
+**Elegimos:** Scrum.
+
+**¿Por qué?** Permite desarrollar el proyecto de forma iterativa e incremental, facilitando la entrega continua de funcionalidades, la retroalimentación constante y la adaptación a nuevos requerimientos.
 
 ### Arquitectura
 
@@ -64,201 +62,182 @@ Permite desarrollar el proyecto de forma iterativa e incremental, facilitando la
 
 **Elegimos:** Arquitectura Limpia (Clean Architecture) modular.
 
-**¿Por qué?**
-
-El backend se encuentra dividido en módulos funcionales independientes (Usuarios, Autenticación, Cuentas, Movimientos, Ahorros, Control Parental, Analytics, entre otros), donde cada módulo implementa las capas de **Presentación**, **Aplicación**, **Dominio** e **Infraestructura**. Esta separación desacopla la lógica de negocio de los detalles técnicos, facilita el mantenimiento, mejora la escalabilidad, favorece las pruebas y permite reemplazar tecnologías de infraestructura con un impacto mínimo sobre el dominio.
+El backend se divide en módulos funcionales independientes (Autenticación, Usuarios, Cuentas, Transacciones, Ahorros, Analítica, Programación de ahorro, Control parental, Chat IA), cada uno con capas de **Presentación**, **Aplicación**, **Dominio** e **Infraestructura**. Esta separación desacopla la lógica de negocio de los detalles técnicos y facilita el mantenimiento, las pruebas y la sustitución de infraestructura.
 
 #### Frontend
 
 **Elegimos:** Arquitectura basada en Features.
 
-**¿Por qué?**
-
-El frontend está organizado por funcionalidades de negocio en lugar de por tipo de archivo. Cada feature encapsula sus páginas, componentes, hooks, servicios y lógica propia, mientras que un núcleo (**core**) concentra los elementos compartidos como rutas, contexto global, configuración de la API y constantes. Esta organización mejora la escalabilidad, reduce el acoplamiento y facilita el trabajo colaborativo del equipo.
+Cada feature encapsula sus páginas, componentes, hooks, servicios y utilidades, mientras que `src/core` concentra lo compartido (cliente HTTP, rutas, contextos, constantes y utilidades) y `src/shared` los componentes, layouts y estilos reutilizables.
 
 ---
 
-### Tecnologías
+## 5️⃣ Resumen de la arquitectura
 
-- **Backend:** FastAPI
-- **Frontend:** React
-- **Base de Datos:** PostgreSQL
-- **ORM:** SQLAlchemy
-- **Validación de datos:** Pydantic
-- **Autenticación:** JWT (JSON Web Token)
-- **Hash de contraseñas:** bcrypt
-- **Control de versiones:** Git y GitHub
+MoneBank implementa una arquitectura cliente-servidor de tres capas:
 
----
-
-## 5️⃣ Resumen de la Arquitectura
-
-MoneBank implementa una arquitectura cliente-servidor compuesta por tres capas principales:
-
-- **Frontend:** Aplicación SPA desarrollada en React con arquitectura basada en Features para organizar cada funcionalidad de manera independiente.
-- **Backend:** API REST desarrollada en FastAPI utilizando Arquitectura Limpia (Clean Architecture), organizada por módulos funcionales y dividida en las capas de Presentación, Aplicación, Dominio e Infraestructura.
-- **Base de Datos:** PostgreSQL como sistema de persistencia relacional.
-
-### Flujo General
+- **Frontend:** SPA en React sobre Create React App/CRA (`react-scripts`), organizada por features.
+- **Backend:** API REST en FastAPI con arquitectura limpia, organizada por módulos y capas.
+- **Base de datos:** PostgreSQL, persistida mediante SQLAlchemy y repositorios.
+- **Proceso independiente:** scheduler con APScheduler que ejecuta los aportes programados cada 60 minutos en zona `America/Bogota`.
 
 ```text
 Usuario
    │
    ▼
-Frontend (React)
-   │ HTTP/JSON
+Frontend (React, puerto 3000)
+   │ HTTP/JSON · JWT
    ▼
-Backend (FastAPI)
+Backend (FastAPI, puerto 8000) ──► Scheduler (APScheduler)
    │ SQLAlchemy
    ▼
-PostgreSQL
+PostgreSQL (puerto 5433)
 ```
 
-### Organización del Backend
-
-Cada módulo sigue la siguiente estructura:
+### Organización real del backend (`Backend/`)
 
 ```text
-Presentación
-│
-├── Router
-└── Schemas
-
-Aplicación
-│
-└── Services
-
-Dominio
-│
-├── Entities
-└── Interfaces
-
-Infraestructura
-│
-├── Models
-└── Repositories
+Backend/
+├── app/
+│   ├── main.py                 # 16 routers, CORS, excepciones, startup checks
+│   ├── run_scheduler.py        # entrada del scheduler con APScheduler
+│   ├── core/                   # configuración, BD, dependencias, seguridad
+│   ├── modules/                # auth, usuario, cuenta, transaccion, ahorro,
+│   │                           # analytics, programacion_ahorro,
+│   │                           # control_parental, chat_ia, admin
+│   └── shared/                 # excepciones, respuestas, scheduler, utilidades
+├── scripts/                    # Dockerfile de BD, backup y seed de usuarios
+└── tests/unit/                 # pruebas unitarias con pytest
 ```
 
-junto a core y un shared organizado asi:
-```text
-Core
-│
-├── Config
-├── Database
-├── Dependencies
-├── Security
-└── Constants
-
-Shared
-│
-├── Exceptions
-├── Responses
-└── Utils
-```
-
-
-### Organización del Frontend
-
-Cada feature sigue la siguiente estructura:
+Cada módulo sigue la estructura:
 
 ```text
-Feature
-│
-├── Pages
-├── Components
-├── Hooks
-├── Services
-└── Schemas
+Presentación  → Router + Controller + Schemas
+Aplicación    → Use cases
+Dominio       → Entities + Interfaces
+Infraestructura → Models + Repositories
 ```
-junto a un core:
+
+### Organización real del frontend (`Frontend/`)
 
 ```text
-Core
-│
-├── API
-├── Routes
-├── Context
-├── Constants
-├── Hooks
-└── Utils
+Frontend/
+└── src/
+    ├── core/      # api, routes, context, constants, hooks, utils
+    ├── features/  # Home, auth, dashboard, metas, limites, transacciones,
+                   # perfil, admin, controlParental, analytics, chat
+    └── shared/    # components, layouts, assets, styles
 ```
-
-### Principios de la Arquitectura
-
-- Separación de responsabilidades.
-- Arquitectura modular por dominios funcionales.
-- Independencia entre la lógica de negocio y la infraestructura.
-- Comunicación mediante interfaces.
-- API REST para la comunicación entre frontend y backend.
-- Seguridad mediante JWT y contraseñas cifradas con bcrypt.
-- Acceso a la base de datos mediante repositorios y SQLAlchemy.
-- Frontend organizado mediante arquitectura basada en Features.
-
-Esta arquitectura facilita el mantenimiento, la escalabilidad, las pruebas y el desarrollo colaborativo del proyecto.
 
 ---
 
-## 6️⃣ Estado Actual del Código
+## 6️⃣ Estado actual del código
 
-### Backend (`app/`)
-
-Módulos implementados en `app/app/modules/`, cada uno con sus capas de presentación (router + schemas), aplicación (use cases), dominio (entities + interfaces) e infraestructura (models + repositories):
+### Backend (`Backend/app/`)
 
 | Módulo | Estado | Rutas principales |
 |---|---|---|
 | `auth` | ✅ Implementado | `/auth/login`, recuperación y cambio de contraseña |
-| `usuario` | ✅ Implementado | CRUD de usuarios |
-| `cuenta` | ✅ Implementado | Creación, listado y eliminación de cuentas |
-| `transaccion` | ✅ Implementado | Registro de ingresos/gastos, historial, categorías |
-| `ahorro` | ✅ Implementado | Metas de ahorro, límites de gasto y alertas de presupuesto |
-| `analytics` | ✅ Implementado | Consejo financiero generado con IA (Gemini) sobre un gasto |
-| `control_parental` | 🚧 Estructura creada, sin lógica | — |
-| `programacin_ahorro` | 🚧 Estructura creada, sin lógica | — |
+| `usuario` | ✅ Implementado | CRUD, bloqueo/desbloqueo y restablecimiento de contraseña |
+| `cuenta` | ✅ Implementado | Creación, listado, edición y eliminación de cuentas |
+| `transaccion` | ✅ Implementado | Gastos, ingresos, abonos, historial, categorías y detalle |
+| `ahorro` | ✅ Implementado | Metas, límites, resumen, progreso y alertas |
+| `analytics` | ✅ Implementado | Consejo IA, consejo previo, gráficas, resumen semanal y reportes PDF |
+| `programacion_ahorro` | ✅ Implementado | Aportes periódicos, modificación, pausa y scheduler automático |
+| `control_parental` | ✅ Implementado | 8 routers y 29 endpoints de vinculación, mesadas, solicitudes, límites, permisos y alertas |
+| `chat_ia` | ✅ Implementado | `POST /chat-ia/mensaje` con Gemini |
+| `admin` | ⚠️ Parcial | Modelo/repositorio de auditoría reutilizado; la gestión de usuarios vive en `usuario` |
 
-El punto de entrada `app/app/main.py` registra los routers de `usuario`, `auth`, `ahorro`, `cuenta`, `transaccion` y `analytics`, junto con los manejadores globales de excepciones (`app/app/shared/exceptions`) y el middleware CORS. El núcleo (`app/app/core`) contiene configuración, conexión a base de datos, seguridad (JWT, hashing, políticas de contraseña, roles) y dependencias como el servicio de correo.
+`Backend/app/main.py` registra los 16 routers, los manejadores globales de excepciones y CORS (con el header `X-Token-Renovado`). `Backend/app/shared/startup_checks.py` valida tablas, columnas y categorías del sistema al arrancar. El scheduler corre como contenedor separado (`python -m app.run_scheduler`) y no dentro del ciclo de vida de FastAPI.
 
-### Frontend (`src/`)
+Hay **76 operaciones HTTP** documentadas en `docs/API.md` y en la colección `docs/MoneBank.postman_collection.json`. El backend cuenta con más de 700 pruebas unitarias (`pytest`).
 
-Features implementadas en `src/src/features/`, cada una con sus páginas, componentes, hooks y servicios propios:
+### Frontend (`Frontend/src/`)
 
 | Feature | Estado | Descripción |
 |---|---|---|
-| `auth` | ✅ Implementado | Login y registro |
-| `dashboard` | ✅ Implementado | Resumen de saldo, movimientos recientes, ahorros y consejo IA |
-| `bolsillos` | ⚠️ Parcial | Sub-cuentas/bolsillos de ahorro; funciona sobre `localStorage`, pendiente de conectarse al backend |
-| `metas` | ✅ Implementado | Metas de ahorro, consumiendo `/ahorros/metas` |
-| `limites` | ✅ Implementado | Límites de gasto y alertas, consumiendo `/ahorros/limites` |
-| `transacciones` | ✅ Implementado | Historial, filtros, paginación y detalle de movimientos |
-| `perfil` | ✅ Implementado | Datos personales y cambio de contraseña |
-| `admin` | ✅ Implementado | Panel de administración de usuarios |
-| `controlParental` | ⚠️ Parcial | Vinculación padre-hijo y vista de movimientos del hijo; sin backend asociado aún |
-| `notification`, `parental_control`, `saving`, `transaction` | 🚧 Sin implementar | Carpetas de scaffolding (solo `.gitkeep`), reservadas para desarrollo futuro |
+| `Home` | ✅ Implementado | Portada, carrusel de servicios y acceso a funcionalidades |
+| `auth` | ✅ Implementado | Login, registro y recuperación de contraseña |
+| `dashboard` | ✅ Implementado | Saldo, KPIs, tendencias, movimientos y consejo IA al registrar gasto |
+| `metas` | ✅ Implementado | Metas, abonos, programación de aportes y próxima fecha real |
+| `limites` | ✅ Implementado | Límites por categoría y alertas de presupuesto |
+| `transacciones` | ✅ Implementado | Historial, filtros, paginación y detalle editable |
+| `perfil` | ✅ Implementado | Datos personales, seguridad y apariencia |
+| `admin` | ✅ Implementado | Panel de gestión de usuarios |
+| `controlParental` | ✅ Implementado | Vinculación, dashboard, mesadas, solicitudes, límites y permisos contra la API |
+| `analytics` | ✅ Implementado | Gráficas, resumen semanal y reportes en PDF |
+| `chat` | ✅ Implementado | Asesor IA; el historial se conserva en `localStorage` por decisión de producto |
+| `notification`, `parental_control`, `saving`, `transaction` | 🚧 Reservadas | Solo `.gitkeep`; `notification` se contempla para una futura versión |
 
-El enrutamiento (`src/src/core/routes/router.jsx`) protege las rutas según autenticación y rol (`administrador`, `padre`, `hijo`), y el `core` centraliza el cliente HTTP (`core/api/client.js`), el contexto de autenticación, constantes y utilidades compartidas.
+El enrutamiento (`Frontend/src/core/routes/router.jsx`) protege las rutas por autenticación y separa `/admin` del resto; `/control-parental` es privada y el tipo de usuario (padre/hijo) gobierna el menú y las acciones, con validación definitiva en el backend. El cliente HTTP usa `fetch` nativo con `REACT_APP_API_URL` (por defecto `http://localhost:8000`), token Bearer y renovación mediante `X-Token-Renovado`.
 
-> Leyenda: ✅ implementado y funcional · ⚠️ parcialmente implementado · 🚧 solo estructura/planificado.
+> Leyenda: ✅ implementado y funcional · ⚠️ parcial · 🚧 estructura reservada.
 
 ---
 
-## 7️⃣ Stack Tecnológico
+## 7️⃣ Stack tecnológico
 
 | Componente | Tecnología |
-|------------|------------|
-| Frontend | React |
-| Backend | FastAPI |
-| Base de Datos | PostgreSQL |
-| ORM | SQLAlchemy |
-| Validación | Pydantic |
-| Autenticación | JWT |
-| Hash de contraseñas | bcrypt |
-| Control de versiones | Git + GitHub |
-| IA / Analítica | Google Gemini (`google-genai`) para el consejo financiero |
+|---|---|
+| Frontend | React 18.3.1, Create React App 5 (`react-scripts`), React Router 6, Recharts, Iconify |
+| Backend | FastAPI 0.137.1, Python 3.13 en Docker, Uvicorn |
+| Base de datos | PostgreSQL 18 |
+| ORM | SQLAlchemy 2.0 |
+| Validación | Pydantic 2 y pydantic-settings |
+| Autenticación | JWT (python-jose), bcrypt |
+| Scheduler | APScheduler 3.11 (proceso `scheduler` en Docker) |
+| IA / analítica | Google Gemini (`google-genai`) y ReportLab para PDF |
+| Correo | API REST de Brevo |
+| Pruebas | pytest (backend) y Jest vía `react-scripts test` (frontend) |
+| Control de versiones | Git y GitHub |
+
+---
+
+## 8️⃣ Ejecución y documentación
+
+### Requisitos y arranque
+
+```bash
+# 1. Copiar las plantillas de entorno y completar los valores
+cp Backend/.env.example Backend/.env
+cp Frontend/.env.example Frontend/.env
+
+# 2. Levantar los cuatro servicios (db, backend, scheduler, frontend)
+docker compose up --build
+```
+
+Servicios publicados: PostgreSQL en `localhost:5433`, API en `localhost:8000` (`/docs` expone Swagger), frontend en `localhost:3000`. Las rutas de `docker-compose.yml` usan `Backend/` y `Frontend/` con su casing real, por lo que el compose funciona también en sistemas sensibles a mayúsculas.
+
+### Pruebas
+
+```bash
+cd Backend && pytest
+cd Frontend && CI=true npm test -- --watchAll=false
+```
+
+### Documentación disponible
+
+- [`docs/API.md`](docs/API.md): los 76 endpoints por módulo con cuerpos, parámetros y permisos.
+- [`docs/MoneBank.postman_collection.json`](docs/MoneBank.postman_collection.json): colección ejecutable con los mismos 76 endpoints; copia manualmente `access_token` a las variables `token` y `token_admin`.
+- `docs/`: diagramas de casos de uso, sistema, clases, modelo de dominio y actividades.
+
+### Decisiones y estado de mantenimiento
+
+- **Montos:** todas las columnas monetarias son `Numeric(12,2)`; el tope es 9.999.999.999,99 COP y está validado en el frontend (campo `max`, util `validarMonto` y alerta) y en los schemas Pydantic, de modo que un valor excesivo devuelve 422 en lugar de 500.
+- **Historial del chat:** se guarda en `localStorage` (`mb_chat_historial_*`); los mensajes se envían a `/chat-ia/mensaje`. Es el comportamiento actual aceptado.
+- **Rol privado:** asignado por el servidor, no editable desde la API y revalidado contra la base de datos en cada petición.
+- **Migraciones:** hoy son **manuales**: se restaura `Backend/scripts/monebank.backup` con `pg_restore` y se verifica el esquema con `startup_checks.py`. Se contempla automatizarlas con **copias completas semanales** y **copias diferenciales cada 3 días a partir de la completa**.
+- **Notificaciones:** contempladas para una posible futura versión; hoy solo existe la carpeta reservada en el frontend.
+- **Despliegue del frontend:** el contenedor usa el servidor de desarrollo de CRA (`npm start`); no hay nginx ni se sirve `build/` como artefacto de producción.
+- **Módulo `admin`:** parcial como módulo propio (auditoría y repositorio); la gestión de usuarios está resuelta en `usuario`.
+- **CI y cobertura:** no hay configuración de integración continua ni reporte de cobertura versionados en el repositorio.
 
 ---
 
 **Autores:** María Fernanda Calderón Lozano, David Santiago Camacho Cárdenas, Brayan Samuel Reyes Grimaldos, Tania Alejandra Suárez Ariza, Laura Andrea Velandia Farfán
 
-**Fecha:** Abril 2026
+**Fecha:** Noviembre 2026
 
 **Bootcamp:** Arquitectura de Software - SENA
 

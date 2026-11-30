@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Modal from '../../../shared/components/Modal';
 import '../../../shared/styles/transacciones-modal.css';
 import { formatMoney } from '../../../core/utils/format';
+import { MONTO_MAXIMO_COP, validarMonto } from '../../../core/utils/validarMonto';
 import './ModalModificarProgramacion.css';
 
 const ETIQUETAS_ESTADO = {
@@ -59,9 +60,9 @@ const ModalModificarProgramacion = ({
   };
 
   const guardarPeriodicidad = async () => {
-    const monto = Number(montoPeriodico);
-    if (!monto || monto <= 0) {
-      setError('Ingresa un monto válido mayor a 0.');
+    const { valido, monto, mensaje } = validarMonto(montoPeriodico);
+    if (!valido) {
+      setError(mensaje);
       return;
     }
 
@@ -101,8 +102,7 @@ const ModalModificarProgramacion = ({
                 className="campo-entrada"
                 type="number"
                 placeholder="Ej: 50000"
-                min="1"
-                step="1000"
+                min="0.01" max={MONTO_MAXIMO_COP} step="0.01" inputMode="decimal"
                 value={montoPeriodico}
                 onChange={(e) => setMontoPeriodico(e.target.value)}
               />
@@ -173,7 +173,7 @@ const ModalModificarProgramacion = ({
           </>
         )}
 
-        {error && <p className="error-formulario">{error}</p>}
+        {error && <p className="error-formulario" role="alert">{error}</p>}
       </div>
     </Modal>
   );

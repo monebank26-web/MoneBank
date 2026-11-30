@@ -33,8 +33,8 @@ class HistorialRequest(BaseModel):
     orden: str = Field("desc", pattern="^(asc|desc)$")
     fecha_inicio: Optional[date] = None
     fecha_fin: Optional[date] = None
-    monto_min: Optional[float] = None
-    monto_max: Optional[float] = None
+    monto_min: Optional[float] = Field(None, ge=0, le=9999999999.99)
+    monto_max: Optional[float] = Field(None, ge=0, le=9999999999.99)
     busqueda: Optional[str] = Field(None, max_length=100)
     id_tipo_transaccion: Optional[int] = Field(None, gt=0)
     id_categoria: Optional[int] = Field(None, gt=0)
@@ -85,7 +85,9 @@ class GastoRequest(BaseModel):
     monto: Decimal = Field(
         ...,
         gt=0,
-        description="Monto del gasto, debe ser mayor a 0"
+        max_digits=12,
+        decimal_places=2,
+        description="Monto del gasto, entre 0.01 y 9999999999.99"
     )
     fecha: datetime
     descripcion: Optional[str] = None
@@ -99,7 +101,9 @@ class TransaccionUpdateRequest(BaseModel):
     monto: Decimal = Field(
         ...,
         gt=0,
-        description="Monto de la transacción, debe ser mayor a 0"
+        max_digits=12,
+        decimal_places=2,
+        description="Monto de la transacción, entre 0.01 y 9999999999.99"
     )
     descripcion: Optional[str] = Field(None, max_length=255)
     id_categoria: int = Field(..., gt=0)
@@ -109,7 +113,9 @@ class AbonoAhorroRequest(BaseModel):
     monto: Decimal = Field(
         ...,
         gt=0,
-        description="Monto del abono al ahorro, debe ser mayor a 0"
+        max_digits=12,
+        decimal_places=2,
+        description="Monto del abono al ahorro, entre 0.01 y 9999999999.99"
     )
     fecha: datetime
     descripcion: Optional[str] = None
