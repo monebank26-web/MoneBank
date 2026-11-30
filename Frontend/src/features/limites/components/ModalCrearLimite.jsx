@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import Modal from '../../../shared/components/Modal';
 import { limitesService } from '../services/limitesService';
 import { PERIODOS_LIMITE } from '../../../core/constants';
+import { MONTO_MAXIMO_COP, validarMonto } from '../../../core/utils/validarMonto';
 
 const ETIQUETAS_PERIODO = {
   DIARIO: 'Diario',
@@ -24,8 +25,8 @@ const ModalCrearLimite = ({ open, onClose, onCrear }) => {
 
   const handleSubmit = async () => {
     if (form.nombre.trim().length > 100) { setError('El nombre no puede superar 100 caracteres.'); return; }
-    const monto = parseFloat(form.monto_limite);
-    if (!monto || monto <= 0) { setError('El monto del límite debe ser mayor a 0.'); return; }
+    const { valido, monto, mensaje } = validarMonto(form.monto_limite);
+    if (!valido) { setError(mensaje); return; }
     if (!PERIODOS_LIMITE.includes(form.periodo)) { setError('Selecciona un periodo válido.'); return; }
     if (!form.id_categoria) { setError('Selecciona una categoría.'); return; }
 
@@ -70,8 +71,7 @@ const ModalCrearLimite = ({ open, onClose, onCrear }) => {
             className="campo-entrada"
             type="number"
             placeholder="Ej: 200000"
-            min="1"
-            step="1000"
+            min="0.01" max={MONTO_MAXIMO_COP} step="0.01" inputMode="decimal"
             value={form.monto_limite}
             onChange={(e) => setForm({ ...form, monto_limite: e.target.value })}
           />
@@ -101,7 +101,7 @@ const ModalCrearLimite = ({ open, onClose, onCrear }) => {
             ))}
           </select>
         </div>
-        {error && <p className="error-formulario">{error}</p>}
+        {error && <p className="error-formulario" role="alert">{error}</p>}
         <button className="boton-principal" onClick={handleSubmit} disabled={loading}>
           {loading ? 'Creando...' : 'Crear límite'}
         </button>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { MONTO_MAXIMO_COP, validarMonto } from '../../../core/utils/validarMonto';
 import './ConfiguracionLimites.css';
 
 
@@ -11,6 +12,7 @@ const valoresPorDefecto = {
 
 const ConfiguracionLimites = ({ limite, onGuardar, guardando = false }) => {
   const [form, setForm] = useState(valoresPorDefecto);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     setForm({
@@ -33,9 +35,14 @@ const ConfiguracionLimites = ({ limite, onGuardar, guardando = false }) => {
 
   const guardar = (evento) => {
     evento.preventDefault();
+    setError('');
+    const semanal = validarMonto(form.limite_semanal);
+    if (!semanal.valido) { setError(semanal.mensaje); return; }
+    const mensual = validarMonto(form.limite_mensual);
+    if (!mensual.valido) { setError(mensual.mensaje); return; }
     onGuardar({
-      limite_semanal: Number(form.limite_semanal),
-      limite_mensual: Number(form.limite_mensual),
+      limite_semanal: semanal.monto,
+      limite_mensual: mensual.monto,
       accion_exceso: form.accion_exceso,
       estado: form.estado,
     });
@@ -56,8 +63,7 @@ const ConfiguracionLimites = ({ limite, onGuardar, guardando = false }) => {
           <input
             className="campo-entrada"
             type="number"
-            min="0"
-            step="0.01"
+            min="0.01" max={MONTO_MAXIMO_COP} step="0.01" inputMode="decimal"
             required
             value={form.limite_semanal}
             onChange={(e) => cambiar('limite_semanal', e.target.value)}
@@ -69,8 +75,7 @@ const ConfiguracionLimites = ({ limite, onGuardar, guardando = false }) => {
           <input
             className="campo-entrada"
             type="number"
-            min="0"
-            step="0.01"
+            min="0.01" max={MONTO_MAXIMO_COP} step="0.01" inputMode="decimal"
             required
             value={form.limite_mensual}
             onChange={(e) => cambiar('limite_mensual', e.target.value)}
@@ -102,6 +107,8 @@ const ConfiguracionLimites = ({ limite, onGuardar, guardando = false }) => {
             <option value="INACTIVO">Inactivo</option>
           </select>
         </label>
+
+        {error && <p className="cp-limite-error" role="alert">{error}</p>}
 
         <button
           type="submit"

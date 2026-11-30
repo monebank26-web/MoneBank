@@ -7,8 +7,8 @@ from pydantic import BaseModel, ConfigDict, Field
 
 class AhorroCreate(BaseModel):
     nombre: str
-    monto_objetivo: float
-    saldo_inicial: float
+    monto_objetivo: float = Field(..., ge=0, le=9999999999.99)
+    saldo_inicial: float = Field(..., ge=0, le=9999999999.99)
     ahorro_automatico: bool
     estado: str
     id_tipo_ahorro: int
@@ -28,8 +28,8 @@ class AhorroResponse(BaseModel):
 
 class MetaCreate(BaseModel):
     nombre: str = Field(..., min_length=1, max_length=100)
-    monto_objetivo: Decimal = Field(..., gt=0)
-    saldo_inicial: Optional[Decimal] = Field(None, ge=0)
+    monto_objetivo: Decimal = Field(..., gt=0, max_digits=12, decimal_places=2)
+    saldo_inicial: Optional[Decimal] = Field(None, ge=0, max_digits=12, decimal_places=2)
     fecha_objetivo: date
     id_categoria: int
 
@@ -70,7 +70,7 @@ class AhorroProgresoResponse(BaseModel):
 
 class LimiteCreate(BaseModel):
     nombre: Optional[str] = Field(None, max_length=100)
-    monto_limite: Decimal = Field(..., gt=0)
+    monto_limite: Decimal = Field(..., gt=0, max_digits=12, decimal_places=2)
     periodo: str
     id_categoria: int
 

@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import Modal from '../../../shared/components/Modal';
+import { MONTO_MAXIMO_COP, validarMonto } from '../../../core/utils/validarMonto';
 import '../../../shared/styles/transacciones-modal.css';
 
 const formatMoney = (val) =>
@@ -47,8 +48,8 @@ const ModalProgramarAporte = ({ open, onClose, meta, onProgramar }) => {
   }, [open]);
 
   const handleSubmit = async () => {
-    const monto = parseFloat(form.monto_periodico);
-    if (!monto || monto <= 0) { setError('Ingresa un monto válido mayor a 0.'); return; }
+    const { valido, monto, mensaje } = validarMonto(form.monto_periodico);
+    if (!valido) { setError(mensaje); return; }
     if (!form.fecha_cobro) { setError('La fecha de cobro es obligatoria.'); return; }
     if (form.fecha_cobro < fechaManana()) { setError('La fecha de cobro debe ser posterior a hoy.'); return; }
     if (form.fecha_fin && form.fecha_fin < form.fecha_cobro) {
@@ -89,8 +90,7 @@ const ModalProgramarAporte = ({ open, onClose, meta, onProgramar }) => {
             className="campo-entrada"
             type="number"
             placeholder="Ej: 50000"
-            min="1"
-            step="1000"
+            min="0.01" max={MONTO_MAXIMO_COP} step="0.01" inputMode="decimal"
             value={form.monto_periodico}
             onChange={(e) => setForm({ ...form, monto_periodico: e.target.value })}
             autoFocus
@@ -132,7 +132,7 @@ const ModalProgramarAporte = ({ open, onClose, meta, onProgramar }) => {
           />
           <p className="ayuda-campo-fecha">Si la dejas vacía, se mantiene hasta que la pauses.</p>
         </div>
-        {error && <p className="error-formulario">{error}</p>}
+        {error && <p className="error-formulario" role="alert">{error}</p>}
         <button className="boton-principal" onClick={handleSubmit} disabled={loading}>
           {loading ? 'Guardando...' : 'Guardar programación'}
         </button>
