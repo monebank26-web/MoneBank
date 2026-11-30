@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Icon } from '@iconify/react';
 import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../core/context/AuthContext';
+import { useTheme } from '../../core/context/ThemeContext';
 import { ROUTES, TIPOS_USUARIO } from '../../core/constants';
 import { esAdministrador } from '../../core/utils/permisos';
 import { useEstadoControlParental } from '../../features/controlParental/hooks/useEstadoControlParental';
@@ -11,6 +12,8 @@ import './MainLayout.css';
 
 const MainLayout = ({ children }) => {
   const { user, logout } = useAuth();
+  const { theme, toggleTheme } = useTheme();
+  const esOscuro = theme === 'dark';
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -91,6 +94,10 @@ const MainLayout = ({ children }) => {
         </button>
 
         <nav className="navegacion-barra-lateral">
+          <p className="etiqueta-seccion-barra-lateral">
+            Operativa &amp; gestión
+          </p>
+
           {elementosNav.map((item) => (
             <NavLink
               key={item.to}
@@ -166,7 +173,9 @@ const MainLayout = ({ children }) => {
               {etiquetaRol ? (
                 <p className="rol-usuario">{etiquetaRol}</p>
               ) : (
-                <p className="correo-usuario">{user?.email}</p>
+                <p className="correo-usuario" title={user?.email}>
+                  {user?.email}
+                </p>
               )}
             </div>
           </div>
@@ -188,6 +197,43 @@ const MainLayout = ({ children }) => {
       )}
 
       <main className="contenido-principal">
+        <header className="barra-superior">
+          <div className="identidad-barra-superior">
+            <span className="marca-barra-superior">Cuenta bancaria</span>
+          </div>
+
+          <div className="accesos-barra-superior">
+            <NavLink
+              to={ROUTES.PERFIL}
+              className={({ isActive }) =>
+                `acceso-barra-superior ${
+                  isActive ? 'acceso-barra-superior--activo' : ''
+                }`
+              }
+              title="Ir a Mi perfil"
+            >
+              <Icon icon="mdi:account-outline" />
+              <span>Mi perfil</span>
+            </NavLink>
+
+            <button
+              type="button"
+              className="acceso-barra-superior"
+              onClick={toggleTheme}
+              title={esOscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+              aria-label={esOscuro ? 'Cambiar a modo claro' : 'Cambiar a modo oscuro'}
+            >
+              <Icon
+                icon={
+                  esOscuro
+                    ? 'mdi:weather-sunny'
+                    : 'mdi:weather-night'
+                }
+              />
+            </button>
+          </div>
+        </header>
+
         <header className="encabezado-movil">
           <button
             className="boton-menu-hamburguesa"

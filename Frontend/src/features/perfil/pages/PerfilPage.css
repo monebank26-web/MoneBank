@@ -1,19 +1,22 @@
 .pagina-perfil {
-  max-width: 720px;
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
   gap: 24px;
 }
 
+/* ── ENCABEZADO ── */
 .encabezado-perfil {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 6px;
 }
 
 .titulo-perfil {
   font-family: var(--font-display);
-  font-size: 26px;
+  font-size: 30px;
   font-weight: 700;
   color: var(--color-text);
 }
@@ -25,94 +28,235 @@
 
 /* ── TARJETA RESUMEN ── */
 .tarjeta-resumen-perfil {
-  background: linear-gradient(135deg, #1a1200 0%, #2d2000 40%, #3d2e00 100%);
-  border: 1px solid rgba(201, 168, 76, 0.3);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
-  padding: 28px;
+  box-shadow: var(--shadow-card);
+  padding: 26px 28px;
   display: flex;
   align-items: center;
   gap: 20px;
-  flex-wrap: wrap;
 }
 
-.avatar-perfil {
-  width: 64px;
-  height: 64px;
-  border-radius: 50%;
-  background: var(--color-accent);
-  color: #1a1200;
+.avatar-resumen-perfil {
+  position: relative;
+  width: 72px;
+  height: 72px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #7a4a0f 0%, #c8872b 48%, #f0c76a 100%);
+  border: 1px solid rgba(240, 199, 106, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: 24px;
   flex-shrink: 0;
+}
+
+.avatar-inicial-perfil {
+  font-family: var(--font-display);
+  font-size: 28px;
+  font-weight: 700;
+  color: #1a1200;
+}
+
+.indicador-activo-perfil {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-success);
+  border: 3px solid var(--color-surface);
+  box-shadow: 0 0 0 1px var(--color-border);
 }
 
 .info-resumen-perfil {
   flex: 1;
-  min-width: 180px;
+  min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 8px;
+}
+
+.identidad-resumen-perfil {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  min-width: 0;
 }
 
 .nombre-resumen-perfil {
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: 22px;
   font-weight: 700;
-  color: white;
+  color: var(--color-text);
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip-tipo-cuenta-perfil {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent-ring);
+  color: var(--color-accent);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.chip-tipo-cuenta-perfil--normal {
+  background: var(--color-surface-2);
+  border-color: var(--color-border);
+  color: var(--color-text-soft);
+}
+
+.chip-tipo-cuenta-perfil--padre {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-ring);
+  color: var(--color-accent);
+}
+
+.chip-tipo-cuenta-perfil--hijo {
+  background: var(--color-success-soft);
+  border-color: var(--color-success-borde);
+  color: var(--color-success);
+}
+
+.chip-tipo-cuenta-perfil--mixta {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-ring);
+  color: var(--color-accent-hover);
+}
+
+.chip-tipo-cuenta-perfil--administrador {
+  background: var(--color-surface-2);
+  border-color: var(--color-accent-ring);
+  color: var(--color-text-resaltado);
 }
 
 .correo-resumen-perfil {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   font-size: 13px;
-  color: rgba(245, 240, 232, 0.75);
+  color: var(--color-text-muted);
+  min-width: 0;
 }
 
-.chip-rol-perfil {
-  align-self: flex-start;
-  margin-top: 6px;
-  padding: 4px 10px;
-  border-radius: var(--radius-sm);
-  background: rgba(255, 255, 255, 0.12);
-  font-size: 12px;
-  font-weight: 600;
-  color: white;
+.icono-correo-perfil {
+  font-size: 16px;
+  color: var(--color-accent);
+  flex-shrink: 0;
+}
+
+.correo-resumen-perfil span {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .saldo-resumen-perfil {
+  min-width: 190px;
+  padding-left: 22px;
+  border-left: 1px solid var(--color-border);
   text-align: right;
 }
 
 .etiqueta-saldo-perfil {
-  font-size: 12px;
-  color: rgba(245, 240, 232, 0.75);
-  margin-bottom: 4px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  margin-bottom: 6px;
 }
 
 .valor-saldo-perfil {
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 700;
-  color: white;
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
-/* ── SECCIONES ── */
+.monto-saldo-perfil {
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--color-text-resaltado);
+  white-space: nowrap;
+}
+
+.moneda-saldo-perfil {
+  padding: 3px 7px;
+  border-radius: 6px;
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent-ring);
+  color: var(--color-accent);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+/* ── CUADRÍCULA DE SECCIONES ── */
+.cuadricula-perfil {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.columna-perfil {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
 .tarjeta-seccion-perfil {
   background: var(--color-surface);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
   padding: 24px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 18px;
 }
 
 .encabezado-seccion-perfil {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
+  gap: 16px;
+}
+
+.titulo-con-icono-perfil {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.icono-tarjeta-perfil {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: var(--color-accent-soft);
+  border: 1px solid var(--color-accent-ring);
+  color: var(--color-accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  flex-shrink: 0;
 }
 
 .titulo-seccion-perfil {
@@ -122,19 +266,49 @@
   color: var(--color-text);
 }
 
+.subtitulo-seccion-perfil {
+  font-size: 12px;
+  color: var(--color-text-muted);
+  margin-top: 2px;
+}
+
+.boton-editar-perfil {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: var(--color-text-soft);
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.boton-editar-perfil:hover {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-ring);
+  color: var(--color-accent);
+}
+
+/* ── FILAS DE DATOS ── */
 .lista-datos-perfil {
   display: flex;
   flex-direction: column;
-  gap: 14px;
 }
 
 .fila-dato-perfil {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 0;
+  gap: 16px;
+  padding: 14px 0;
   border-bottom: 1px solid var(--color-border);
+}
+
+.fila-dato-perfil:first-child {
+  padding-top: 0;
 }
 
 .fila-dato-perfil:last-child {
@@ -143,37 +317,171 @@
 }
 
 .etiqueta-dato-perfil {
-  display: block;
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
   color: var(--color-text-muted);
-  margin-bottom: 2px;
+  min-width: 0;
+}
+
+.icono-fila-perfil {
+  font-size: 16px;
+  color: var(--color-accent);
+  flex-shrink: 0;
 }
 
 .valor-dato-perfil {
   font-size: 14px;
   font-weight: 600;
   color: var(--color-text);
+  text-align: right;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* ── SEGURIDAD ── */
+.fila-seguridad-perfil {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 0;
+  border-bottom: none;
+}
+
+.dato-seguridad-perfil {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.estado-protegido-perfil {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--color-success-soft);
+  border: 1px solid var(--color-success-borde);
+  color: var(--color-success);
+  font-size: 11px;
+  font-weight: 600;
 }
 
 .descripcion-seguridad-perfil {
   font-size: 12px;
   color: var(--color-text-muted);
-  max-width: 340px;
+  line-height: 1.5;
+  max-width: 420px;
 }
 
+.boton-dorado-perfil {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  background: linear-gradient(90deg, #a97b22 0%, #e2bb63 100%);
+  color: #17110a;
+  font-size: 13px;
+  font-weight: 700;
+  transition: filter 0.2s;
+}
+
+.boton-dorado-perfil:hover {
+  filter: brightness(1.08);
+}
+
+/* ── APARIENCIA ── */
+.selector-tema-perfil {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.boton-tema-perfil {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background 0.2s, border-color 0.2s, color 0.2s;
+}
+
+.boton-tema-perfil:hover {
+  border-color: var(--color-accent-ring);
+  color: var(--color-text);
+}
+
+.boton-tema-perfil--activo {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent);
+  color: var(--color-accent);
+}
+
+/* ── MENSAJES Y FORMULARIOS ── */
 .mensaje-exito-perfil {
   font-size: 13px;
   color: var(--color-success);
   background: var(--color-success-soft);
+  border: 1px solid var(--color-success-borde);
   padding: 10px 14px;
   border-radius: var(--radius-sm);
 }
 
-/* ── FORMULARIO ── */
 .formulario-perfil {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
+}
+
+.grupo-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.etiqueta-campo {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-text-muted);
+}
+
+.campo-entrada {
+  width: 100%;
+  height: 42px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: 14px;
+}
+
+.campo-entrada:focus {
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
+}
+
+.campo-entrada::placeholder {
+  color: var(--color-text-muted);
+  opacity: 0.75;
+}
+
+.error-autenticacion {
+  font-size: 12px;
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
 }
 
 .acciones-formulario-perfil {
@@ -185,8 +493,8 @@
 .boton-principal-perfil {
   padding: 10px 20px;
   background: var(--color-accent);
-  color: #1a1200;
   border-radius: var(--radius-sm);
+  color: #17110a;
   font-size: 14px;
   font-weight: 700;
   transition: background 0.2s;
@@ -217,24 +525,9 @@
   color: var(--color-text);
 }
 
-@media (max-width: 600px) {
-  .tarjeta-resumen-perfil {
-    flex-direction: column;
-    align-items: flex-start;
-  }
-
-  .saldo-resumen-perfil {
-    text-align: left;
-  }
-
-  .fila-dato-perfil {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
-  }
-}
+/* ── DESVINCULACIÓN PARENTAL ── */
 .seccion-desvincular-padre {
-  border: 1px solid #f1caca;
+  border-color: var(--color-border);
   background: var(--color-surface);
 }
 
@@ -247,6 +540,7 @@
 .formulario-desvincular-padre label {
   font-size: 13px;
   font-weight: 700;
+  color: var(--color-text);
 }
 
 .fila-formulario-desvincular-padre {
@@ -261,33 +555,33 @@
   flex: 1;
   height: 42px;
   padding: 0 13px;
-  color: #111111;
+  color: var(--color-text);
   font-size: 14px;
-  background: #ffffff;
-  border: 1px solid #d1d5db;
-  border-radius: 9px;
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
   outline: none;
 }
 
 .fila-formulario-desvincular-padre input:focus {
-  border-color: #d6ad45;
-  box-shadow: 0 0 0 4px rgba(214, 173, 69, 0.14);
+  border-color: var(--color-accent);
+  box-shadow: 0 0 0 3px var(--color-accent-soft);
 }
 
 .fila-formulario-desvincular-padre button {
   min-height: 42px;
   padding: 0 16px;
-  color: #111111;
+  color: #17110a;
   font-size: 13px;
   font-weight: 700;
-  background: #e5c66d;
-  border: 1px solid #c99d35;
-  border-radius: 9px;
+  background: var(--color-accent);
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-sm);
   cursor: pointer;
 }
 
 .fila-formulario-desvincular-padre button:hover {
-  background: #d6ad45;
+  background: var(--color-accent-hover);
 }
 
 .fila-formulario-desvincular-padre button:disabled {
@@ -298,7 +592,7 @@
 .boton-cambiar-correo-desvincular {
   align-self: flex-start;
   padding: 0;
-  color: #6b7280;
+  color: var(--color-text-soft);
   font-size: 12px;
   background: transparent;
   border: none;
@@ -306,31 +600,97 @@
 }
 
 .boton-cambiar-correo-desvincular:hover {
-  color: #111827;
+  color: var(--color-accent);
   text-decoration: underline;
 }
 
 .mensaje-desvincular-padre {
-  margin: 14px 0 0;
+  margin: 4px 0 0;
   padding: 11px 13px;
-  border-radius: 8px;
+  border-radius: var(--radius-sm);
   font-size: 13px;
   line-height: 1.45;
 }
 
 .mensaje-desvincular-padre--ok {
-  color: #166534;
-  background: black;
-  border: 1px solid #bbf7d0;
+  color: var(--color-success);
+  background: var(--color-success-soft);
+  border: 1px solid var(--color-success-borde);
 }
 
 .mensaje-desvincular-padre--error {
-  color: #991b1b;
-  background: #fef2f2;
-  border: 1px solid #fecaca;
+  color: var(--color-danger);
+  background: var(--color-danger-soft);
+  border: 1px solid var(--color-danger-soft);
 }
 
-@media (max-width: 600px) {
+/* ── DISEÑO ADAPTABLE ── */
+@media (max-width: 1100px) {
+  .cuadricula-perfil {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .saldo-resumen-perfil {
+    min-width: 0;
+    padding-left: 0;
+    border-left: none;
+    text-align: left;
+  }
+
+  .valor-saldo-perfil {
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 640px) {
+  .pagina-perfil {
+    gap: 18px;
+  }
+
+  .titulo-perfil {
+    font-size: 26px;
+  }
+
+  .tarjeta-resumen-perfil {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 20px;
+  }
+
+  .identidad-resumen-perfil {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .nombre-resumen-perfil {
+    white-space: normal;
+  }
+
+  .saldo-resumen-perfil {
+    width: 100%;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .tarjeta-seccion-perfil {
+    padding: 20px;
+  }
+
+  .fila-dato-perfil {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .valor-dato-perfil {
+    text-align: left;
+  }
+
+  .selector-tema-perfil {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .fila-formulario-desvincular-padre {
     align-items: stretch;
     flex-direction: column;
@@ -340,46 +700,4 @@
   .fila-formulario-desvincular-padre button {
     width: 100%;
   }
-}
-.chip-tipo-cuenta-perfil {
-  display: inline-flex;
-  align-items: center;
-  width: fit-content;
-  margin-top: 8px;
-  padding: 6px 12px;
-  color: #111111;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1;
-  border-radius: 999px;
-}
-
-.chip-tipo-cuenta-perfil--normal {
-  color: #111111;
-  background: #e5e7eb;
-  border: 1px solid #d1d5db;
-}
-
-.chip-tipo-cuenta-perfil--padre {
-  color: #111111;
-  background: #f5df99;
-  border: 1px solid #d6ad45;
-}
-
-.chip-tipo-cuenta-perfil--hijo {
-  color: #111111;
-  background: #dbeafe;
-  border: 1px solid #93c5fd;
-}
-
-.chip-tipo-cuenta-perfil--mixta {
-  color: #111111;
-  background: #e9d5ff;
-  border: 1px solid #c084fc;
-}
-
-.chip-tipo-cuenta-perfil--administrador {
-  color: #ffffff;
-  background: #374151;
-  border: 1px solid #1f2937;
 }

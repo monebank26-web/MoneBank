@@ -206,16 +206,30 @@
 }
 
 .carrusel-servicios {
-  display: flex;
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  grid-template-areas:
+    "anterior pista siguiente"
+    "puntos puntos puntos";
   align-items: center;
   gap: 16px;
+  width: 100%;
   max-width: 640px;
   margin: 40px auto 0;
 }
 
+.flecha-carrusel--izquierda {
+  grid-area: anterior;
+}
+
 .pista-carrusel {
+  grid-area: pista;
   overflow: hidden;
-  flex: 1;
+  width: 100%;
+}
+
+.flecha-carrusel--derecha {
+  grid-area: siguiente;
 }
 
 .lienzo-carrusel {
@@ -273,10 +287,11 @@
 }
 
 .puntos-carrusel {
+  grid-area: puntos;
   display: flex;
   justify-content: center;
   gap: 8px;
-  margin-top: 20px;
+  margin-top: 4px;
 }
 
 .punto-carrusel {

@@ -1,10 +1,12 @@
 import React from 'react';
+import { Icon } from '@iconify/react';
 import { ROLES } from '../../../core/constants';
 import { formatMoney } from '../../../core/utils/format';
 
 const TarjetaResumenPerfil = ({
   user,
   relaciones = [],
+  saldoCuenta,
 }) => {
   const nombreCompleto =
     user?.nombre ||
@@ -61,40 +63,57 @@ const TarjetaResumenPerfil = ({
     claseTipoCuenta = 'hijo';
   }
 
+  const saldo = saldoCuenta ?? user?.saldoCuenta ?? 0;
+
   return (
-    <div className="tarjeta-resumen-perfil">
-      <div className="avatar-perfil">
-        {inicial}
+    <section className="tarjeta-resumen-perfil" aria-label="Resumen de la cuenta">
+      <div className="avatar-resumen-perfil">
+        <span className="avatar-inicial-perfil">
+          {inicial}
+        </span>
+
+        <span
+          className="indicador-activo-perfil"
+          aria-hidden="true"
+        />
       </div>
 
       <div className="info-resumen-perfil">
-        <h2 className="nombre-resumen-perfil">
-          {nombreCompleto}
-        </h2>
+        <div className="identidad-resumen-perfil">
+          <h2 className="nombre-resumen-perfil">
+            {nombreCompleto}
+          </h2>
+
+          <span
+            className={`chip-tipo-cuenta-perfil chip-tipo-cuenta-perfil--${claseTipoCuenta}`}
+          >
+            • {tipoCuenta}
+          </span>
+        </div>
 
         <p className="correo-resumen-perfil">
-          {correo}
-        </p>
+          <Icon icon="mdi:at" className="icono-correo-perfil" />
 
-        <span
-          className={`chip-tipo-cuenta-perfil chip-tipo-cuenta-perfil--${claseTipoCuenta}`}
-        >
-          {tipoCuenta}
-        </span>
+          <span>{correo || 'No disponible'}</span>
+        </p>
       </div>
 
       {user?.rol !== ROLES.ADMIN && (
         <div className="saldo-resumen-perfil">
           <p className="etiqueta-saldo-perfil">
-            Saldo en Mi Cuenta
+            Saldo en mi cuenta
           </p>
 
-          <p className="valor-saldo-perfil">
-            {formatMoney(user?.saldoCuenta || 0)}
-          </p>
+          <div className="valor-saldo-perfil">
+            <span className="monto-saldo-perfil">
+              {formatMoney(saldo)}
+            </span>
+
+            <span className="moneda-saldo-perfil">COP</span>
+          </div>
         </div>
       )}
-    </div>
+    </section>
   );
 };
 

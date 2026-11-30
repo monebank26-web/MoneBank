@@ -1,4 +1,5 @@
 import React from 'react';
+import { Icon } from '@iconify/react';
 import { ROLES } from '../../../core/constants';
 import { formatFecha } from '../../../core/utils/format';
 
@@ -31,18 +32,31 @@ const SeccionDatosPersonales = ({
     user?.createdAt;
 
   return (
-    <div className="tarjeta-seccion-perfil">
+    <section className="tarjeta-seccion-perfil tarjeta-datos-perfil">
       <div className="encabezado-seccion-perfil">
-        <h3 className="titulo-seccion-perfil">
-          Datos personales
-        </h3>
+        <div className="titulo-con-icono-perfil">
+          <span className="icono-tarjeta-perfil">
+            <Icon icon="mdi:account-badge-outline" />
+          </span>
+
+          <div>
+            <h3 className="titulo-seccion-perfil">
+              Datos personales
+            </h3>
+
+            <p className="subtitulo-seccion-perfil">
+              Información civil registrada
+            </p>
+          </div>
+        </div>
 
         {!editando && (
           <button
             type="button"
-            className="boton-secundario-perfil"
+            className="boton-editar-perfil"
             onClick={() => setEditando(true)}
           >
+            <Icon icon="mdi:pencil-outline" />
             Editar
           </button>
         )}
@@ -52,6 +66,7 @@ const SeccionDatosPersonales = ({
         <div className="lista-datos-perfil">
           <div className="fila-dato-perfil">
             <span className="etiqueta-dato-perfil">
+              <Icon icon="mdi:account-outline" className="icono-fila-perfil" />
               Nombre completo
             </span>
 
@@ -62,6 +77,7 @@ const SeccionDatosPersonales = ({
 
           <div className="fila-dato-perfil">
             <span className="etiqueta-dato-perfil">
+              <Icon icon="mdi:email-outline" className="icono-fila-perfil" />
               Correo electrónico
             </span>
 
@@ -73,6 +89,7 @@ const SeccionDatosPersonales = ({
           {esAdministrador && (
             <div className="fila-dato-perfil">
               <span className="etiqueta-dato-perfil">
+                <Icon icon="mdi:shield-account-outline" className="icono-fila-perfil" />
                 Tipo de cuenta
               </span>
 
@@ -82,18 +99,18 @@ const SeccionDatosPersonales = ({
             </div>
           )}
 
-        <div className="fila-dato-perfil">
-          <span className="etiqueta-dato-perfil">
-           Cliente desde
-          </span>
+          <div className="fila-dato-perfil">
+            <span className="etiqueta-dato-perfil">
+              <Icon icon="mdi:calendar-month-outline" className="icono-fila-perfil" />
+              Cliente desde
+            </span>
 
-          <span className="valor-dato-perfil">
-            {user?.fecha_creacion
-              ? formatFecha(user.fecha_creacion)
-              : 'No disponible'}
-          </span>
-        </div>
-
+            <span className="valor-dato-perfil">
+              {fechaCreacion
+                ? formatFecha(fechaCreacion)
+                : 'No disponible'}
+            </span>
+          </div>
 
           {exitoDatos && (
             <p className="mensaje-exito-perfil">
@@ -157,8 +174,8 @@ const SeccionDatosPersonales = ({
               disabled={cargandoDatos}
             >
               {cargandoDatos
-              ? 'Guardando...'
-              : 'Guardar cambios'}
+                ? 'Guardando...'
+                : 'Guardar cambios'}
             </button>
 
             <button
@@ -171,7 +188,7 @@ const SeccionDatosPersonales = ({
           </div>
         </form>
       )}
-    </div>
+    </section>
   );
 };
 

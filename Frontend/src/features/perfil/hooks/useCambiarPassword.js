@@ -1,10 +1,31 @@
 import { useState } from 'react';
-import { useAuth } from '../../../core/context/AuthContext';
 import { authService } from '../../auth/services/authService';
 
-export const useCambiarPassword = () => {
-  const { user } = useAuth();
+const validarContrasenaNueva = (contrasena) => {
+  if (contrasena.length < 8) {
+    return 'La nueva contraseña debe tener al menos 8 caracteres.';
+  }
 
+  if (!/[A-Z]/.test(contrasena)) {
+    return 'La nueva contraseña debe contener al menos una mayúscula.';
+  }
+
+  if (!/[a-z]/.test(contrasena)) {
+    return 'La nueva contraseña debe contener al menos una minúscula.';
+  }
+
+  if (!/\d/.test(contrasena)) {
+    return 'La nueva contraseña debe contener al menos un número.';
+  }
+
+  if (!/[^A-Za-z0-9]/.test(contrasena)) {
+    return 'La nueva contraseña debe contener al menos un carácter especial.';
+  }
+
+  return '';
+};
+
+export const useCambiarPassword = () => {
   const [modalPassword, setModalPassword] = useState(false);
   const [formPassword, setFormPassword] = useState({ actual: '', nueva: '', confirmar: '' });
   const [errorPassword, setErrorPassword] = useState('');
@@ -19,35 +40,47 @@ export const useCambiarPassword = () => {
     setModalPassword(false);
     setFormPassword({ actual: '', nueva: '', confirmar: '' });
     setErrorPassword('');
+    setExitoPassword('');
   };
 
   const handleGuardarPassword = async (e) => {
     e.preventDefault();
     setErrorPassword('');
+    setExitoPassword('');
 
     if (!formPassword.actual || !formPassword.nueva || !formPassword.confirmar) {
       setErrorPassword('Completa todos los campos.');
       return;
     }
-    if (formPassword.nueva.length < 4) {
-      setErrorPassword('La nueva contraseña debe tener al menos 4 caracteres.');
+
+    const mensajeValidacion = validarContrasenaNueva(formPassword.nueva);
+
+    if (mensajeValidacion) {
+      setErrorPassword(mensajeValidacion);
       return;
     }
+
     if (formPassword.nueva !== formPassword.confirmar) {
       setErrorPassword('Las contraseñas nuevas no coinciden.');
       return;
     }
 
     setCargandoPassword(true);
+
     try {
-      authService.cambiarPassword(user.id, formPassword.actual, formPassword.nueva);
+      await authService.cambiarPassword(
+        formPassword.actual,
+        formPassword.nueva
+      );
+
       setExitoPassword('Contraseña actualizada correctamente.');
       setTimeout(() => {
         handleCerrarModalPassword();
-        setExitoPassword('');
       }, 1200);
     } catch (err) {
-      setErrorPassword(err.message);
+      setErrorPassword(
+        err?.message || 'No se pudo actualizar la contraseña.'
+      );
     } finally {
       setCargandoPassword(false);
     }
