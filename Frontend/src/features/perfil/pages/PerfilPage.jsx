@@ -9,6 +9,8 @@ import { authService } from '../../auth/services/authService';
 import TarjetaResumenPerfil from '../components/TarjetaResumenPerfil';
 import SeccionDatosPersonales from '../components/SeccionDatosPersonales';
 import SeccionDesvincularPadre from '../components/SeccionDesvincularPadre';
+import SeccionSeguridad from '../components/SeccionSeguridad';
+import SeccionApariencia from '../components/SeccionApariencia';
 import ModalCambiarPassword from '../components/ModalCambiarPassword';
 
 import './PerfilPage.css';
@@ -94,7 +96,7 @@ const PerfilPage = () => {
 
   return (
     <div className="pagina-perfil">
-      <div className="encabezado-perfil">
+      <header className="encabezado-perfil">
         <h1 className="titulo-perfil">
           Mi perfil
         </h1>
@@ -102,7 +104,7 @@ const PerfilPage = () => {
         <p className="subtitulo-perfil">
           Consulta y modifica la información de tu cuenta.
         </p>
-      </div>
+      </header>
 
       <TarjetaResumenPerfil
         user={datosPersonales.user}
@@ -110,56 +112,38 @@ const PerfilPage = () => {
         saldoCuenta={saldoCuenta}
       />
 
+      <div className="cuadricula-perfil">
+        <div className="columna-perfil columna-perfil--principal">
+          <SeccionDatosPersonales
+            user={datosPersonales.user}
+            relaciones={relacionesParentales}
+            esPadre={esPadre}
+            esHijo={esHijo}
+            editando={datosPersonales.editando}
+            setEditando={datosPersonales.setEditando}
+            formDatos={datosPersonales.formDatos}
+            errorDatos={datosPersonales.errorDatos}
+            exitoDatos={datosPersonales.exitoDatos}
+            cargandoDatos={datosPersonales.cargandoDatos}
+            onChange={datosPersonales.handleChangeDatos}
+            onGuardar={datosPersonales.handleGuardarDatos}
+            onCancelar={datosPersonales.handleCancelarEdicion}
+          />
 
-      <SeccionDatosPersonales
-        user={datosPersonales.user}
-        relaciones={relacionesParentales}
-        esPadre={esPadre}
-        esHijo={esHijo}
-        editando={datosPersonales.editando}
-        setEditando={datosPersonales.setEditando}
-        formDatos={datosPersonales.formDatos}
-        errorDatos={datosPersonales.errorDatos}
-        exitoDatos={datosPersonales.exitoDatos}
-        cargandoDatos={datosPersonales.cargandoDatos}
-        onChange={datosPersonales.handleChangeDatos}
-        onGuardar={datosPersonales.handleGuardarDatos}
-        onCancelar={datosPersonales.handleCancelarEdicion}
-      />
-
-      <SeccionDesvincularPadre
-        relacion={relacionComoHijo}
-        onDesvinculado={recargarTrasDesvinculacion}
-      />
-
-      <div className="tarjeta-seccion-perfil">
-        <div className="encabezado-seccion-perfil">
-          <h3 className="titulo-seccion-perfil">
-            Seguridad
-          </h3>
+          <SeccionDesvincularPadre
+            relacion={relacionComoHijo}
+            onDesvinculado={recargarTrasDesvinculacion}
+          />
         </div>
 
-        <div className="fila-dato-perfil">
-          <div>
-            <span className="etiqueta-dato-perfil">
-              Contraseña
-            </span>
-
-            <p className="descripcion-seguridad-perfil">
-              Actualiza tu contraseña periódicamente para
-              mantener tu cuenta segura.
-            </p>
-          </div>
-
-          <button
-            type="button"
-            className="boton-secundario-perfil"
-            onClick={() =>
+        <div className="columna-perfil columna-perfil--secundaria">
+          <SeccionSeguridad
+            onCambiarPassword={() =>
               cambiarPassword.setModalPassword(true)
             }
-          >
-            Cambiar contraseña
-          </button>
+          />
+
+          <SeccionApariencia />
         </div>
       </div>
 

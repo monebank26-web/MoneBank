@@ -109,11 +109,11 @@
   --degradado-rojo: linear-gradient(90deg, var(--color-danger), var(--color-rojo-claro));
   --degradado-dorado: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
 
-  --color-text: #111827;
-  --color-text-muted: #6b7280;
-  --color-text-soft: #4b5563;
-  --color-text-hard: #1f2937;
-  --color-text-resaltado: #111827;
+  --color-text: #1d1809;
+  --color-text-muted: #7a6c48;
+  --color-text-soft: #5c4f30;
+  --color-text-hard: #30260f;
+  --color-text-resaltado: #1d1809;
 
   --shadow-card: 0 4px 24px rgba(15, 23, 42, 0.08);
 
